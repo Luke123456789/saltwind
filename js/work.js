@@ -3,12 +3,13 @@
 const hasTool = k => !!(S.own[k + '0'] || S.own[k + '1'] || S.own[k + '2']);
 const needTools = () => !hasTool('axe') || !hasTool('pick');
 const toolFor = n => NODES[n.type].gives === 'wood' ? 'axe' : 'pick';
-const JOBS = { chop: [.66, .56], mine: [.72, .56], hammer: [1.05, .12], dig: [1.0, .62], pick: [.8, .45], open: [1.25, .34] }; // seconds, and when it lands (0 to 1)
+const JOBS = { chop: [.66, .56], mine: [.72, .56], hammer: [1.05, .12], dig: [1.0, .62], pick: [.8, .45], open: [1.25, .34], spade: [2.3, .92], mend: [1.9, .86] }; // seconds, and when it lands (0 to 1)
 function startJob(kind, x, z, run, tool = '') { if (H.job || H.boat || H.swim) return false; H.job = { kind, t: 0, run, tool }; H.atk = -1; if (dist2(x, z, H.x, H.z) > .3) H.yaw = Math.atan2(x - H.x, z - H.z); return true; }
 function stepJob(dt) {
   const j = H.job; if (!j) return; const [len, land] = JOBS[j.kind]; j.t += dt / len;
-  if (j.kind === 'hammer') { const n = Math.floor(j.t * 3 + .45); if (n > (j.n || 0) && n < 4) { j.n = n; SFX.build(); const [fx, fz] = [Math.sin(H.yaw), Math.cos(H.yaw)]; puff(H.x + fx, H.y + .8, H.z + fz, ['#ffe9a8', '#c79a62'], 5, 2.5, 2.5, .6, .4); } }
+  if (j.kind === 'hammer' || j.kind === 'mend') { const q = j.kind === 'mend' ? 5 : 3, n = Math.floor(j.t * q + .45); if (n > (j.n || 0) && n <= q) { j.n = n; SFX.build(); const [fx, fz] = [Math.sin(H.yaw), Math.cos(H.yaw)]; puff(H.x + fx, H.y + .8, H.z + fz, ['#ffe9a8', '#c79a62'], 5, 2.5, 2.5, .6, .4); } }
   if (j.kind === 'dig' && !j.n && j.t > .24) { j.n = 1; SFX.chop(); puff(H.x + Math.sin(H.yaw), H.y + .2, H.z + Math.cos(H.yaw), '#8a6a4a', 6, 2, 2.4, .7, .5); }
+  if (j.kind === 'spade') { const n = Math.floor(j.t * 4.5); if (n > (j.n || 0)) { j.n = n; SFX.chop(); puff(H.x + Math.sin(H.yaw), H.y + .2, H.z + Math.cos(H.yaw), ['#8a6a4a', '#6b4f36'], 9, 2.4, 4, .9, .7); } }
   if (!j.done && j.t >= land) { j.done = 1; j.run && j.run(); } if (j.t >= 1 && H.job === j) H.job = null;
 }
 // Chopping and mining. Plants are still picked straight away.
@@ -26,27 +27,28 @@ function poseJob(P, { kind, t: k }) {
   const wind = smooth(0, .4, k), hit = smooth(.42, .57, k), back = smooth(.72, 1, k), u = P.upper;
   if (kind === 'chop') { both(lerp(lerp(-1, -2, wind), -1.12, hit) + back * .3); u.rotation.set(.05 + .16 * hit * (1 - back), lerp(-.95 * wind, .4, hit) * (1 - back), 0); stand(.4, .4); }
   if (kind === 'mine') { both(lerp(lerp(-1, -2.95, wind), -.72, hit)); u.rotation.set((lerp(-.22 * wind, .5, hit)) * (1 - back), 0, 0); stand(.45, .35); u.position.y = -.05 * hit * (1 - back); }
-  if (kind === 'hammer') { const s = Math.abs(Math.cos(k * 3 * PI)); P.armR.rotation.set(-.75 - 1.35 * s, 0, .15); P.armL.rotation.set(-1, 0, -.25); u.rotation.set(.38 * Math.min(1, 6 * k, 6 * (1 - k)), 0, 0); stand(.35, .3); }
-  if (kind === 'dig') { const s = Math.abs(Math.sin(k * 2.5 * PI - .0)) * (1 - back); both(-.75 - 1.1 * s); u.rotation.set((.52 - .3 * s) * (1 - back), 0, 0); stand(.35, .35); }
+  if (kind === 'hammer' || kind === 'mend') { const s = Math.abs(Math.cos(k * (kind === 'mend' ? 5 : 3) * PI)); P.armR.rotation.set(-.75 - 1.35 * s, 0, .15); P.armL.rotation.set(-1, 0, -.25); u.rotation.set(.38 * Math.min(1, 6 * k, 6 * (1 - k)), 0, 0); stand(.35, .3); }
+  if (kind === 'dig' || kind === 'spade') { const s = Math.abs(Math.sin(k * (kind === 'dig' ? 2.5 : 4.5) * PI)) * (1 - back); both(-.75 - 1.1 * s); u.rotation.set((.52 - .3 * s) * (1 - back), 0, 0); stand(.35, .35); }
   if (kind === 'pick') { const d = ease(0, .42, k, 0, 1) * (1 - smooth(.5, .72, k)), up = smooth(.5, .75, k) * (1 - smooth(.88, 1, k)); u.rotation.set(1.05 * d, 0, 0); u.position.y = -.12 * d; P.armR.rotation.set(-1.3 * d - 2.5 * up, 0, -.1); P.armL.rotation.set(-1.1 * d - .3 * up, 0, .1); stand(.3 * d, .35 * d); P.head.rotation.x = -.2 * up; }
   if (kind === 'open') { const d = ease(0, .3, k, 0, 1) * (1 - smooth(.42, .6, k)), up = smooth(.45, .66, k) * (1 - smooth(.86, 1, k)); u.rotation.set(.8 * d - .1 * up, 0, 0); P.armR.rotation.set(-1.15 * d - 2.7 * up, 0, -.12 - .25 * up); P.armL.rotation.set(-1.15 * d - 2.7 * up, 0, .12 + .25 * up); u.position.y = -.08 * d + Math.sin(up * PI) * .05; stand(.35 * d, .35 * d); P.head.rotation.x = -.25 * up; }
 }
 
 // Tools. Level 0 is the old stone set from Tobin.
-const METAL = { axe: ['#a5a096', '#e08a52', '#b9d8cc'], pick: ['#a5a096', '#e08a52', '#9fdcff'], hoe: ['#a5a096'], hammer: ['#8b9099'] };
+const METAL = { axe: ['#a5a096', '#e08a52', '#b9d8cc'], pick: ['#a5a096', '#e08a52', '#9fdcff'], hoe: ['#a5a096'], hammer: ['#8b9099'], spade: ['#8b9099'] };
 function toolModel(kind, lvl) {
   const c = METAL[kind][lvl] || METAL[kind][0], L = kind === 'hammer' ? .62 : 1.2, y0 = kind === 'hammer' ? -.1 : -.18, top = y0 + L, wood = [cyl(.036, .044, L, 6), '#7a5a3c', 0, y0 + L / 2, 0], tie = lvl ? '#5b3d28' : '#d8c49a';
   const m = mesh({
     axe: [wood, [box, tie, 0, top - .14, 0, 0, 0, 0, .1, .12, .1], [box, c, .13, top - .14, 0, 0, 0, 0, .24, .2, .07], [cyl(.2, .27, .055, 3), c, .27, top - .14, 0, PI / 2, PI / 6, 0], [box, c, -.1, top - .14, 0, 0, 0, 0, .12, .14, .08]],
     pick: [wood, [box, tie, 0, top - .1, 0, 0, 0, 0, .12, .13, .12], [cone(.075, .5, 4), c, .29, top - .13, 0, 0, 0, -1.85], [cone(.075, .5, 4), c, -.29, top - .13, 0, 0, 0, 1.85], [box, c, 0, top - .09, 0, 0, 0, 0, .26, .13, .11]],
     hoe: [wood, [box, c, .15, top - .06, 0, 0, 0, -.35, .32, .05, .2]],
+    spade: [wood, [box, c, 0, top + .1, 0, 0, 0, 0, .28, .34, .05], [cone(.14, .16, 4), c, 0, top + .34, 0, 0, PI / 4, 0, 1.35, 1, .3]],
     hammer: [wood, [box, c, 0, top - .02, 0, 0, 0, 0, .34, .16, .16]],
   }[kind]);
   m.position.set(0, -.6, .04); m.rotation.set(kind === 'hammer' ? 1.75 : 2.25, kind === 'axe' ? 0 : -PI / 2, 0); return m;
 }
 const cropInHand = { wheat: '#f0cf6a', carrot: '#f08a35', pumpkin: '#ee8a2f', herb: '#5fc06a' };
 function showTool() {
-  const j = H.job, kind = j && ({ chop: 'axe', mine: 'pick', hammer: 'hammer', dig: 'hoe' }[j.kind] || ''), key = !j ? '' : kind ? kind + toolLvl(kind) : j.crop && j.done ? 'c' + j.crop : 'bare';
+  const j = H.job, kind = j && ({ chop: 'axe', mine: 'pick', hammer: 'hammer', dig: 'hoe', spade: 'spade', mend: 'hammer' }[j.kind] || ''), key = !j ? '' : kind ? kind + toolLvl(kind) : j.crop && j.done ? 'c' + j.crop : 'bare';
   if (key !== toolKey) { if (heroTool) hero.armR.remove(heroTool); heroTool = !j || key === 'bare' ? null : kind ? toolModel(kind, toolLvl(kind)) : mesh([[ico, cropInHand[j.crop] || '#ffffff', 0, -.7, .05, 0, 0, 0, .17], [cone(.07, .22, 4), '#58b04c', 0, -.88, .05, PI]]); if (heroTool) hero.armR.add(heroTool); toolKey = key; }
   if (heroBlade) heroBlade.visible = !j; if (heroShield) heroShield.visible = !j;
 }

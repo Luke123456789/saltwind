@@ -50,7 +50,7 @@ function applyLook() {
 // ---------- the screen for choosing ----------
 let lookNew = false, lookBack = null, lookYaw = 0;
 function openLook(first) {
-  if (H.boat || H.swim) return toast('Go ashore first, then change your look'); if (building) stopBuild(); if (panel) closePanel(false);
+  if (H.boat || H.swim || H.ride) return toast('Go ashore first, then change your look'); if (building) stopBuild(); if (panel) closePanel(false);
   lookNew = first; lookBack = first ? null : S.look && { ...S.look }; mode = 'look'; unlock(); for (const k in keys) keys[k] = 0; H.job = null; H.atk = -1; H.sp = 0; S.look = cleanLook(S.look); dress();
   let best = 0, bs = -1; for (let i = 0; i < 12; i++) { const a = H.yaw + i * PI / 6, clear = [1, 2, 3, 4, 5].findIndex(q => { const x = H.x + Math.sin(a) * q, z = H.z + Math.cos(a) * q; return camBlocked(x, H.y + 1.5, z) || groundAt(x, z) > H.y + 1; }), c = clear < 0 ? 9 : clear; if (c > bs) { bs = c; best = a; } } lookYaw = best; H.yaw = best + .25;
   $('hud').hidden = true; $('look').hidden = false; drawLook(); $('look').scrollTop = 0; $('lkName').value = S.look.name;

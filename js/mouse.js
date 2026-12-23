@@ -42,6 +42,7 @@ function ptrOff(x, z, y0, y1, r) {
 }
 function pickFoe(range = 45) { if (!ptr.on) return null; let best = null, bd = 1e9; for (const f of foes) { if (f.dead) continue; const d = dist2(f.x, f.z, H.x, H.z); if (d > range + f.d.r || d > bd) continue; const y = f.y + (f.fy || 0); if (ptrOff(f.x, f.z, y + f.h * .15, y + f.h * .85, Math.max(.6, f.d.r)) < 1) { best = f; bd = d; } } return best; }
 function boxOf({ k, o }) {
+  if (k === 'tame') return [o.x, o.z, .3, 1.2, .8]; if (o.box) return [o.x, o.z, ...o.box];
   if (k === 'talk') return [o.x, o.z, 0, 1.9, .6]; if (k === 'board') return [o.x, o.z, .2, 1.4, o.k === 'row' ? 1.6 : 2.6];
   if (k === 'chest') return [o.x, o.z, .1, .8, .8]; if (k === 'shrine') return [o.x, o.z, .3, 3, 1.1];
   if (k === 'node') { const d = NODES[o.type]; return d.gives === 'wood' ? [o.x, o.z, .3, 4.5 * o.s, .9] : [o.x, o.z, .1, d.hp > 1 ? 1.1 * o.s : .5, d.hp > 1 ? 1 : .5]; }
