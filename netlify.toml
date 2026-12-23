@@ -1,0 +1,9 @@
+# Plain files, no build step.
+[build]
+  publish = "."
+
+# Always check for a new version, so a deploy shows up on the next refresh.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

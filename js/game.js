@@ -294,10 +294,8 @@ function upkeep(dt) {
 }
 
 // ---------- saving ----------
-let store = null; // the account's own copy, when the page is allowed one
 const pack = () => { S.x = +H.x.toFixed(1); S.z = +H.z.toFixed(1); S.boats = boats.map(b => [b.k, +b.x.toFixed(1), +b.z.toFixed(1), +b.ry.toFixed(2)]); S.at = Date.now(); return JSON.parse(JSON.stringify(S)); };
-let saving = false, again = false;
-function save() { if (mode === 'title') return; const d = pack(); try { localStorage.setItem('saltwind', JSON.stringify(d)); } catch (e) { } if (!store) return; if (saving) { again = true; return; } saving = true; store.set({ save: JSON.stringify(d), at: d.at }).catch(() => { }).finally(() => { saving = false; if (again) { again = false; setTimeout(save, 4000); } }); }
+function save() { if (mode === 'title') return; try { localStorage.setItem('saltwind', JSON.stringify(pack())); } catch (e) { } }
 function load(d) {
   for (const o of [...built]) raze(o); for (const b of boats) scene.remove(b.B.g); boats.length = 0; for (const f of [...foes]) dropFoe(f, 0); spawns.forEach(s => s.wait = 0); for (const n of nodes) if (n.gone) { n.gone = 0; n.hp = NODES[n.type].hp; setInst(n.im, n.i, n.x, n.y, n.z, n.ry, n.s); if (n.sol) n.sol.on = true; } BRAZIERS.forEach(b => b.f.visible = false); RUIN.open = 0;
   S = Object.assign(fresh(), JSON.parse(JSON.stringify(d))); delete S.fame; // saves from the fame version carry on

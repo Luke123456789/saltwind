@@ -1,0 +1,27 @@
+# The Saltwind Isles
+
+A single-player, open-world 3D fantasy game for a computer with a keyboard and mouse.
+
+## Where things are
+
+| File | What is in it |
+| --- | --- |
+| `index.html` | The page, the menus' look, the on-screen display |
+| `js/world.js` | The islands and the sea |
+| `js/models.js` | What things look like |
+| `js/gear.js` | Weapons, armour and other gear |
+| `js/game.js` | How the game plays, and saving |
+| `js/ui.js` | Menus, the title screen and starting the game |
+
+## Try it on your computer
+
+Run `npx serve` in this folder, then open the address it shows.
+
+## Put a change live
+
+Push to `main`. Netlify is meant to be linked to this repo, with no build command.
+
+## Saves
+
+The game saves in the browser. **Menu > Save a copy to a file** makes a spare copy.
+**Load from a file** on the title screen brings it back, on any computer.
