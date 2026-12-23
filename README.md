@@ -11,6 +11,7 @@ A single-player, open-world 3D fantasy game for a computer with a keyboard and m
 | `js/models.js` | What things look like |
 | `js/gear.js` | Weapons, armour and other gear |
 | `js/game.js` | How the game plays, and saving |
+| `js/work.js` | Chopping, mining, building, farming and chests: tools and animations |
 | `js/mouse.js` | The pointer: looking around, and Ctrl to free the pointer and click on things |
 | `js/ui.js` | Menus, the title screen and starting the game |
 
