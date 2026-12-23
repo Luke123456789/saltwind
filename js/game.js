@@ -24,7 +24,7 @@ const PEOPLE = [
   { id: 'kaal', name: 'Kaal', role: 'Glassblower of Emberreach', x: 340, z: 102, ry: -1.5, look: { tunic: '#7a2e2e', hair: '#111111', skin: '#6b432f', beard: '#222222', legs: '#2c262d' }, trade: 1, hello: 'Do not touch the orange parts.', favours: [{ id: 'f15', ask: 'Bring me 6 emberglass and I will show you what it can do.', need: { ember: 6 }, coin: 90, give: { hpot: 3 }, thanks: 'There is red ore in these hills too. Smelt it, and with more of this glass you could dress like a dragon.' }, { id: 'f33', ask: 'Imps keep blowing out my furnace. Swat 12.', kill: ['imp', 12], coin: 90, thanks: 'The flame is steady. Look at that colour.' }, { id: 'f34', ask: 'I need new tools. 25 iron ore should cover it.', need: { iron: 25 }, coin: 130, thanks: 'Tongs, pipes and a very big hammer.' }, { id: 'f35', ask: 'Cinder hounds guard the good glass. Deal with 12 of them.', kill: ['hound', 12], coin: 110, thanks: 'I went out for a walk! Me!' }, { id: 'f36', ask: 'People get burned here. Leave me 6 healing potions for whoever comes next.', need: { hpot: 6 }, coin: 120, thanks: 'They will never know your name, but they will be glad of you.' }, { id: 'f16', ask: 'Vharox sleeps in the crater. When she wakes, the sea boils. You see the problem.', flag: 'x_dragon', coin: 200, thanks: 'I heard it from here. Everyone did.' }] },
 ];
 
-const fresh = () => ({ v: 1, x: 0, z: 40, hp: 100, mp: 60, inv: { coin: 5, hpot: 2 }, weapon: 'old', armour: 'cloth', shield: 'none', own: { old: 1, a_cloth: 1, s_none: 1 }, up: {}, ench: {}, buffs: {}, slots: [0, 1, 2, 3, 4], spells: [], landKills: {}, flags: {}, boats: [], builds: [], day: 0, hour: 8.5, played: 0, kills: {}, made: 0, sound: true, sens: 1, at: 0 });
+const fresh = () => ({ v: 1, look: null, x: 0, z: 40, hp: 100, mp: 60, inv: { coin: 5, hpot: 2 }, weapon: 'old', armour: 'cloth', shield: 'none', own: { old: 1, a_cloth: 1, s_none: 1 }, up: {}, ench: {}, buffs: {}, slots: [0, 1, 2, 3, 4], spells: [], landKills: {}, flags: {}, boats: [], builds: [], day: 0, hour: 8.5, played: 0, kills: {}, made: 0, sound: true, sens: 1, at: 0 });
 let S = fresh();
 const H = { x: 0, y: 5, z: 40, vy: 0, yaw: PI, sp: 0, ground: true, atk: -1, hitDone: 0, roll: 0, rx: 0, rz: 0, inv: 0, cast: 0, st: 100, boat: null, swim: 0, gather: 0, cds: Array(10).fill(0), hurt: 0, tired: 0 };
 const cam = { yaw: 0, pitch: .28, dist: 7.5, shake: 0 };
@@ -69,7 +69,7 @@ function dress() {
   if (heroBlade) heroBlade.parent.remove(heroBlade); heroBlade = weaponModel(S.weapon); (W().kind === 'bow' ? hero.armL : hero.armR).add(heroBlade); const e = S.ench[S.weapon]; if (e) { const c = { burn: '#ff7a2a', slow: '#a9efff', venom: '#7be06a' }[e]; heroBlade.add(at(mesh([[octa, c, 0, 0, 0, 0, 0, 0, .07, .11, .07]], glowMat), 0, .3, .05)); }
   for (const [p, m] of pinned) hero[p].remove(m); pinned = armourModel(S.armour); for (const [p, m] of pinned) hero[p].add(m);
   if (heroShield) hero.armL.remove(heroShield); heroShield = S.shield !== 'none' && !W().kind ? shieldModel(S.shield) : null; if (heroShield) hero.armL.add(heroShield);
-  hero.capeMat.color.set(S.cape || (S.flags.united ? '#ffc83d' : '#d6503f'));
+  applyLook(); hero.capeMat.color.set(S.cape || (S.flags.united ? '#ffc83d' : '#d6503f'));
 }
 // Signs of unity: a banner in each land that joins, then the statue and the guests.
 const flags5 = CAMPS.map((c, i) => { const m = place(buildModel(buildById.banner), c[0] + (i ? 2.5 : 5), c[1] - (i ? 1.5 : 2)); m.visible = false; return m; });

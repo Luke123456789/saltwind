@@ -65,7 +65,17 @@ h1,h2,.uncial{font-family:"Uncial Antiqua","Palatino Linotype",serif;font-weight
 .act{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}.big{font-size:20px}#mapC{max-width:100%;max-height:calc(min(760px,92vh) - 190px);margin:0 auto;border-radius:12px;display:block}input[type=range]{accent-color:var(--gold);width:180px;height:32px}
 @media(max-width:560px){.list,.realms{grid-template-columns:1fr}}
 </style>
+<style>
+#look{position:fixed;right:0;top:0;bottom:0;width:min(460px,100%);background:var(--panel);display:flex;flex-direction:column}
+#look header{padding:18px 24px 16px;background:#0a2a31;display:grid;gap:12px}#look h2{font-size:28px}#look header label{display:grid;gap:6px;font-weight:700}#lkName{font:700 20px/1.2 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);background:#1b4f57;border:2px solid var(--line);border-radius:8px;padding:0 14px;height:48px;width:100%;user-select:text;-webkit-user-select:text}#lkName:focus-visible{outline:3px solid var(--gold);outline-offset:2px}#lkName::placeholder{color:var(--soft)}
+#lkBody{flex:1;overflow-y:auto;padding:4px 24px 20px}#lkBody h3{margin:18px 0 10px;font-size:20px}#lkBody .chips{margin-bottom:12px}#lkBody .chips button{min-height:44px}
+.dots{display:flex;flex-wrap:wrap;gap:10px}.dots button{width:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid #0a2a31}.dots button:hover{filter:brightness(1.12)}.dots button[aria-pressed=true]{border-color:#fff6da;box-shadow:0 0 0 3px var(--gold)}
+.size{display:flex;align-items:center;gap:14px;font-weight:700;font-size:18px;margin-bottom:6px}.size span{width:64px}.size input{flex:1;width:auto}
+#look footer{display:flex;gap:10px;flex-wrap:wrap;padding:14px 24px 18px;background:#0a2a31}#look footer .go{flex:1;min-height:52px;font-size:19px;white-space:nowrap}
+@media(max-width:720px){#look{top:42%;width:100%}#look header{padding:12px 18px}#look h2{display:none}}
+</style>
+<section id="look" hidden aria-labelledby="lkTitle"><header><h2 id="lkTitle">Make your hero</h2><label for="lkName">Name<input id="lkName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="What should people call you?"></label></header><div id="lkBody"></div><footer><button id="lkRandom">Surprise me</button><button id="lkBack">Cancel</button><button id="lkDone" class="go"></button></footer></section>
 <div id="shade" hidden><div id="panel" role="dialog" aria-labelledby="pTitle"><header><h2 id="pTitle"></h2><nav id="tabs"></nav><button id="pClose">Close</button></header><div id="body"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/world.js"></script><script src="js/models.js"></script><script src="js/gear.js"></script><script src="js/game.js"></script><script src="js/work.js"></script><script src="js/mouse.js"></script><script src="js/ui.js"></script>
+<script src="js/world.js"></script><script src="js/models.js"></script><script src="js/gear.js"></script><script src="js/game.js"></script><script src="js/work.js"></script><script src="js/look.js"></script><script src="js/mouse.js"></script><script src="js/ui.js"></script>
 </body></html>
