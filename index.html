@@ -38,6 +38,7 @@ h1,h2,.uncial{font-family:"Uncial Antiqua","Palatino Linotype",serif;font-weight
 #got{position:absolute;left:50%;bottom:196px;transform:translateX(calc(-50% + 210px));display:grid;gap:3px;font-weight:700}#got span{display:flex;align-items:center;gap:6px}#got svg{width:24px;height:24px}
 #banner{position:absolute;left:0;right:0;top:19%;text-align:center;transition:opacity .6s;opacity:0}#banner.on{opacity:1}#banner h2{font-size:clamp(34px,5.6vw,68px);color:#fff6da;text-shadow:0 3px 0 #0d3a44,0 4px 22px #06232ccc}#banner p{margin:6px 0;font-size:20px;font-weight:700}
 #boss{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:min(440px,36vw);text-align:center}#boss h2{font-size:20px;margin-bottom:4px}#boss u{background:#e0432f}
+#dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff6dacc;box-shadow:0 0 3px #06232c}
 #red{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#c2281fcc)}
 #fade{position:fixed;inset:0;background:#07222a;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center}#fade.on{opacity:1}#fadeText{font-size:34px}
 #prompt,#belt .slot,#mini{pointer-events:auto;cursor:pointer}#prompt:hover,#belt .slot:hover{background:#1b4f57}
@@ -48,7 +49,7 @@ h1,h2,.uncial{font-family:"Uncial Antiqua","Palatino Linotype",serif;font-weight
  <div id="mini"><canvas id="miniC" width="328" height="328"></canvas><span id="clockT"></span></div>
  <div id="boss" hidden><h2 id="bossN"></h2><div class="bar"><u id="bossB"></u></div></div>
  <div id="vit"><div class="bar hp"><u id="hpB"></u><b id="hpT"></b></div><div class="bar mp"><u id="mpB"></u></div><div class="bar st"><u id="stB"></u></div></div>
- <div id="belt"></div><div id="hint"></div><div id="buffs"></div><div id="prompt" hidden></div><div id="got"></div><div id="toasts" role="status"></div>
+ <div id="belt"></div><div id="hint"></div><div id="buffs"></div><div id="prompt" hidden></div><div id="got"></div><div id="toasts" role="status"></div><div id="dot" hidden></div>
  <div id="banner"><h2 id="banT"></h2><p id="banS"></p></div>
 </div><div id="red"></div><div id="fade"><div id="fadeText" class="uncial"></div></div>
 <style>

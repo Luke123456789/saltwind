@@ -1,7 +1,14 @@
-// The mouse: a free pointer that clicks on things. Hold Ctrl to look around.
+// The mouse. Normally it turns the view. Press Ctrl to free the pointer and click on things, and Ctrl again to go back.
 const view = $('view');
-const ptr = { x: 0, y: 0, on: false }; // where the pointer is; on: over the world, not over a button
-let looking = false, hover = null, holdNode = null;
+const ptr = { x: 0, y: 0, on: false }; // where the free pointer is; on: over the world, not over a button
+let free = false, hover = null, holdNode = null, misses = 0, ever = false, canLock = true, wasLocked = false;
+const locked = () => document.pointerLockElement === view;
+function lock() { if (free || !canLock || !view.requestPointerLock || locked()) return; try { const p = view.requestPointerLock(); p && p.catch && p.catch(() => { }); } catch (e) { noLock(); } }
+function unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
+function noLock() { if (canLock) hint('Hold the mouse button and drag to look around, or use the arrow keys'); canLock = false; }
+function setFree(on) { free = on; ptr.on = false; holdNode = null; keys.Mouse0 = 0; if (on) { unlock(); hint('The mouse is free. Click on things, or press Ctrl to look around again'); } else { lock(); hint('Move the mouse to look around'); } }
+document.addEventListener('pointerlockerror', () => { if (!ever && ++misses > 1) noLock(); });
+document.addEventListener('pointerlockchange', () => { const l = locked(); if (l) ever = true; $('dot').hidden = !l; if (wasLocked && !l && !free && !panel && mode === 'play') openPanel('pause'); wasLocked = l; });
 const _ray = new T.Vector3(), _a = new T.Vector3(), _b = new T.Vector3();
 
 // Where the pointer touches the ground or sea. null when it is on the sky.
@@ -46,18 +53,22 @@ function pickReach() { if (!ptr.on || H.boat) return null; let best = null, bs =
 function pickFarFriend() { if (!ptr.on) return null; return folk.find(n => { const g = surfaceAt(n.x, n.z); return dist2(n.x, n.z, H.x, H.z) < 25 && ptrOff(n.x, n.z, g, g + 1.9, .6) < 1; }) || null; }
 
 let cursorNow = '';
-function stepMouse(dt) {
-  hover = building || looking ? null : pickReach();
-  const foe = building || looking || !ptr.on ? null : pickFoe(); if (foe) hover = null; if (hover) near = hover;
-  const c = looking ? 'move' : foe ? 'crosshair' : hover ? 'pointer' : 'default'; if (c !== cursorNow) view.style.cursor = cursorNow = c;
+function stepMouse() {
+  if (!free) ptr.on = false;
+  hover = building ? null : pickReach(); const foe = building ? null : pickFoe(); if (foe) hover = null; if (hover) near = hover;
+  const c = foe ? 'crosshair' : hover ? 'pointer' : 'default'; if (c !== cursorNow) view.style.cursor = cursorNow = c;
   if (holdNode) { if (holdNode.gone || !reach.some(q => q.o === holdNode)) holdNode = null; else gather(holdNode); }
-  if (looking) { const e = 3, s = 420 * dt; look(ptr.x <= e ? -s : ptr.x >= innerWidth - 1 - e ? s : 0, ptr.y <= e ? -s : ptr.y >= innerHeight - 1 - e ? s : 0); } // keep turning at the edge of the window
 }
-const look = (dx, dy) => { const k = .004 * S.sens; cam.yaw -= dx * k; cam.pitch = clamp(cam.pitch + dy * k, -.5, 1.25); };
-document.addEventListener('mousemove', e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = e.target === view; if (mode !== 'play' || panel) return; looking = e.ctrlKey; if (looking) look(clamp(e.movementX, -220, 220), clamp(e.movementY, -220, 220)); });
+const look = (dx, dy) => { const k = .0024 * S.sens; cam.yaw -= dx * k; cam.pitch = clamp(cam.pitch + dy * k, -.5, 1.25); };
+document.addEventListener('mousemove', e => {
+  if (free) { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = e.target === view; return; }
+  if (mode !== 'play' || panel) return; if (locked()) look(clamp(e.movementX, -220, 220), clamp(e.movementY, -220, 220)); else if (e.buttons) look(e.movementX * 1.6, e.movementY * 1.6);
+});
 view.addEventListener('mousedown', e => {
-  startAudio(); if (mode !== 'play' || panel) return; view.focus(); ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true;
-  if (e.button === 2 && !e.ctrlKey) return cast(H.last ?? S.slots[0]); if (e.button === 1) return; if (building) return placeBuild();
+  startAudio(); if (mode !== 'play' || panel) return; view.focus();
+  if (!free) { const l = locked(); if (!l) { lock(); if (canLock) return; } if (e.button === 2) { if (l) cast(H.last ?? S.slots[0]); return; } if (building) return placeBuild(); keys.Mouse0 = l; return attack(); }
+  ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true;
+  if (e.button === 2) return cast(H.last ?? S.slots[0]); if (e.button === 1) return; if (building) return placeBuild();
   const q = pickFoe() ? null : pickReach();
   if (q) { near = q; if (q.k === 'node') holdNode = q.o; return interact(); }
   if (!pickFoe()) { const n = pickFarFriend(); if (n) return hint(`Walk closer to talk to ${n.name}`); }
