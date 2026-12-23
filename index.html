@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Saltwind Isles</title>
+<meta name="claude:search" content="The Saltwind Isles is a single-player 3D open-world fantasy adventure game for a computer with a keyboard and mouse. The player gathers, crafts, builds a home, sails boats to five lands, learns magic from shrines and fights monsters, running a farm on an island of their own, and winning over each land until all five are united, then plays on. Low-poly storybook look with a day and night sky. A sandbox action RPG, open world, crafting and survival game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Uncial+Antiqua&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0d2f36;--panel:#0f363df2;--line:#2c6068;--ink:#fbf3dc;--soft:#b9d3cf;--gold:#ffd257;--red:#ff6f61}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:#7fc0cf;color:var(--ink);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:700 17px/1.2 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);background:#1b4f57;border:0;border-radius:8px;padding:0 18px;min-height:44px;cursor:pointer}
+button:hover{background:#256670}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button.go{background:var(--gold);color:#3a2405}button.go:hover{background:#ffe08a}button:disabled{opacity:.45;cursor:default}
+h1,h2,.uncial{font-family:"Uncial Antiqua","Palatino Linotype",serif;font-weight:400;margin:0;line-height:1.08}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}[hidden]{display:none!important}
+#floats{position:fixed;inset:0;pointer-events:none;overflow:hidden}#floats b,#floats i{position:absolute;left:0;top:0;will-change:transform}
+#floats b{font:800 21px "Alegreya Sans",sans-serif;color:#fff2b8;text-shadow:0 2px 0 #4a2b10,0 0 4px #4a2b10}#floats b.me{color:#ff8a7a;font-size:24px}
+#floats i{width:58px;height:7px;background:#1b1420cc;border-radius:4px;padding:1px}#floats u{display:block;height:5px;border-radius:3px;background:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="Game world"></canvas><div id="floats"></div>
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(to top,#082a33e6 0,#082a3399 30%,transparent 62%)}
+#title h1{font-size:clamp(44px,8vw,104px);color:#fff6da;text-shadow:0 4px 0 #0d3a44,0 8px 30px #06232c88}
+#title p{margin:10px 0 22px;max-width:36em;font-size:19px}#title .row{display:flex;gap:12px;flex-wrap:wrap}#title button{min-height:54px;font-size:20px;padding:0 28px}#title small{display:block;margin-top:16px;color:var(--soft);font-size:15px}
+</style>
+<section id="title"><h1>The Saltwind Isles</h1><p>The five lands were one people once. Sail to each, win their trust, beat what haunts them and bring them back together. Or just go exploring.</p>
+<div class="row" id="titleBtns"><span id="loading">Raising the islands…</span></div><small>Needs a keyboard and a mouse or trackpad. Your game saves by itself.</small></section>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #06232ccc}
+#fame{position:absolute;left:18px;top:14px;width:min(290px,44vw)}#fame h2{font-size:22px}#pips{display:flex;gap:7px;margin-top:7px}#pips i{width:34px;height:40px;background:#0a2a31cc;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);display:flex;align-items:flex-end}#pips u{display:block;width:100%}#pips i:not(.in){opacity:.8}
+.bar{height:12px;border-radius:7px;background:#0a2a31b8;padding:2px}.bar u{display:block;height:8px;border-radius:5px;width:50%;transition:width .2s}
+#ideas{margin:12px 0 0;padding:0;list-style:none;font-size:16px}#ideas li{padding-left:16px;position:relative;margin:3px 0}#ideas li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+#mini{position:absolute;right:16px;top:14px;width:164px;text-align:center;font-size:15px}#mini canvas{width:164px;height:164px;border-radius:50%;border:4px solid #0f363d;display:block}
+#vit{position:absolute;left:18px;bottom:18px;width:min(270px,40vw);display:grid;gap:6px}#vit div{position:relative}#vit .hp{height:22px}#vit .hp u{height:18px;background:#ff6f61}#vit .mp u{background:#5fb8ff}#vit .st u{background:#f3d36a}#vit b{position:absolute;left:10px;top:1px;font-size:15px;line-height:20px}
+#belt{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:7px}.slot{width:56px;height:56px;border-radius:12px;background:#0f363dd9;position:relative;display:grid;place-items:center;overflow:hidden}.slot svg{width:34px;height:34px}.slot kbd{position:absolute;left:5px;top:2px;font:800 13px "Alegreya Sans",sans-serif;color:var(--soft)}.slot em{position:absolute;right:6px;bottom:1px;font:800 15px "Alegreya Sans",sans-serif}.slot.off svg{opacity:.22;filter:grayscale(1)}.slot s{position:absolute;inset:auto 0 0 0;background:#06232cc4;height:0}
+#prompt{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);background:#0f363de6;border-radius:10px;padding:7px 16px;font-weight:700;font-size:18px;white-space:nowrap}#prompt kbd{background:var(--gold);color:#3a2405;border-radius:5px;padding:1px 8px;margin-right:8px;font:800 16px "Alegreya Sans",sans-serif;text-shadow:none}
+#hint{position:absolute;left:50%;bottom:152px;transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;font-size:17px;font-weight:700}
+#toasts{position:absolute;right:16px;top:222px;width:min(270px,44vw);display:grid;gap:6px;justify-items:end}#toasts div{background:#0f363dd9;border-radius:9px;padding:6px 12px;font-size:16px;animation:in .2s}#toasts b{color:var(--gold);margin-left:8px;white-space:nowrap}@keyframes in{from{transform:translateX(30px);opacity:0}}
+#got{position:absolute;left:50%;bottom:196px;transform:translateX(calc(-50% + 210px));display:grid;gap:3px;font-weight:700}#got span{display:flex;align-items:center;gap:6px}#got svg{width:24px;height:24px}
+#banner{position:absolute;left:0;right:0;top:19%;text-align:center;transition:opacity .6s;opacity:0}#banner.on{opacity:1}#banner h2{font-size:clamp(34px,5.6vw,68px);color:#fff6da;text-shadow:0 3px 0 #0d3a44,0 4px 22px #06232ccc}#banner p{margin:6px 0;font-size:20px;font-weight:700}
+#boss{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:min(440px,36vw);text-align:center}#boss h2{font-size:20px;margin-bottom:4px}#boss u{background:#e0432f}
+#dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff6dacc;box-shadow:0 0 3px #06232c}
+#red{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#c2281fcc)}
+#fade{position:fixed;inset:0;background:#07222a;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center}#fade.on{opacity:1}#fadeText{font-size:34px}
+@media(max-width:820px){.slot{width:44px;height:44px}.slot svg{width:26px;height:26px}#vit{bottom:78px}#mini,#mini canvas{width:120px}#mini canvas{height:120px}#toasts{top:180px}#ideas{display:none}}
+</style>
+<div id="hud" hidden>
+ <div id="fame"><h2 id="fTitle"></h2><div id="pips"></div><ul id="ideas"></ul></div>
+ <div id="mini"><canvas id="miniC" width="328" height="328"></canvas><span id="clockT"></span></div>
+ <div id="boss" hidden><h2 id="bossN"></h2><div class="bar"><u id="bossB"></u></div></div>
+ <div id="vit"><div class="bar hp"><u id="hpB"></u><b id="hpT"></b></div><div class="bar mp"><u id="mpB"></u></div><div class="bar st"><u id="stB"></u></div></div>
+ <div id="belt"></div><div id="hint"></div><div id="buffs"></div><div id="prompt" hidden></div><div id="got"></div><div id="toasts" role="status"></div><div id="dot"></div>
+ <div id="banner"><h2 id="banT"></h2><p id="banS"></p></div>
+</div><div id="red"></div><div id="fade"><div id="fadeText" class="uncial"></div></div>
+<style>
+#shade{position:fixed;inset:0;background:#06232c80;display:grid;place-items:center;padding:16px}
+#panel{background:var(--panel);border-radius:18px;width:min(980px,100%);max-height:min(760px,92vh);display:flex;flex-direction:column;overflow:hidden}
+#panel header{display:flex;align-items:center;gap:6px;padding:12px 14px 12px 24px;background:#0a2a31}#panel header h2{font-size:26px;flex:1}#panel header button{background:none;padding:0 12px;color:var(--soft)}#panel header button.on{color:#3a2405;background:var(--gold)}
+#body{padding:20px 24px 24px;overflow-y:auto}#body h3{margin:22px 0 10px;font-size:20px}#body h3:first-child{margin-top:0}#body p{margin:0 0 14px;max-width:62ch}
+.bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}.bag div{display:flex;align-items:center;gap:8px;background:#0a2a31;border-radius:10px;padding:8px 10px;line-height:1.1;font-size:16px}.bag svg{width:28px;height:28px;flex:none}.bag b{display:block;font-size:20px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}.it{display:flex;align-items:center;gap:12px;background:#0a2a31;border-radius:10px;padding:10px 12px}.it>div{flex:1}.it b{font-size:18px;display:block}.it small{font-size:15px;color:var(--soft);display:block}.it .cost{display:flex;gap:10px;flex-wrap:wrap;margin-top:3px;font-weight:700;font-size:16px}.cost span{display:flex;align-items:center;gap:4px}.cost svg{width:20px;height:20px}.cost .no{color:#ff9a8e}
+.realms{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}.realms section{background:#0a2a31;border-radius:10px;padding:14px 16px}.realms section p{margin:0}#body .realms h3{margin:0 0 6px;display:flex;align-items:center;gap:10px}.realms h3 i{width:16px;height:19px;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}.realms .lead{color:var(--soft);font-size:15px;padding-top:8px}.steps{list-style:none;margin:0;padding:0}.steps li{display:flex;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}.steps span{flex:1}.steps b{white-space:nowrap}.steps .ok{color:var(--soft)}.steps .ok b{color:var(--gold)}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 20px}.keys kbd{display:inline-block;min-width:34px;text-align:center;background:#1b4f57;border-radius:6px;padding:1px 8px;font:800 15px "Alegreya Sans",sans-serif;margin-right:8px}
+#buffs{position:absolute;left:18px;bottom:100px;font-weight:700;color:var(--gold);white-space:pre}.si{display:contents}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.chips button{min-height:40px;font-size:16px;padding:0 14px}.btns{flex:none!important;display:grid;gap:6px}.bag .mini{margin-left:auto;min-height:36px;padding:0 10px;font-size:15px}.it>svg{width:36px;height:36px;flex:none}.it>button{flex:none}.it.dim{opacity:.55}.sw{width:32px;height:36px;flex:none;border-radius:4px 4px 12px 12px}.keysel{display:flex;gap:5px;margin-top:6px}.keysel button{min-height:36px;width:38px;padding:0}#panel header{flex-wrap:wrap}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}.big{font-size:20px}#mapC{max-width:100%;max-height:calc(min(760px,92vh) - 190px);margin:0 auto;border-radius:12px;display:block}input[type=range]{accent-color:var(--gold);width:180px;height:32px}
+@media(max-width:560px){.list,.realms{grid-template-columns:1fr}}
+</style>
+<div id="shade" hidden><div id="panel" role="dialog" aria-labelledby="pTitle"><header><h2 id="pTitle"></h2><nav id="tabs"></nav><button id="pClose">Close</button></header><div id="body"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/world.js"></script><script src="js/models.js"></script><script src="js/gear.js"></script><script src="js/game.js"></script><script src="js/ui.js"></script>
+</body></html>
