@@ -14,6 +14,7 @@ A single-player, open-world 3D fantasy game for a computer with a keyboard and m
 | `js/look.js` | Making your hero: the choices, the head and hair, and your name |
 | `js/pets.js` | The wolf and the dragon: taming, hatching, feeding and riding |
 | `js/pirates.js` | Pirate ships, cannons, boarding, Captain Blackfin and the ghost ship |
+| `js/houses.js` | Houses to go in, furniture, and the ruined village of Hollowmere |
 | `js/treasure.js` | Treasure maps, and old boats to mend |
 | `js/work.js` | Chopping, mining, building, farming and chests: tools and animations |
 | `js/mouse.js` | The pointer: looking around, and Ctrl to free the pointer and click on things |
