@@ -44,6 +44,7 @@ function stepPet(p, dt) {
     let tx, tz, want = null, stop = 1.1, v = 0; const f = s.stay ? null : petFoe(p), D = dist2(p.x, p.z, H.x, H.z), sea = !!H.boat && !s.stay;
     if (sea && !dragon) { const b = H.boat, L = { row: .7, sail: 1.7, ship: 2.6 }[b.k]; p.x = b.x + Math.sin(b.ry) * L; p.z = b.z + Math.cos(b.ry) * L; p.y = b.B.g.position.y + .2; p.yaw = b.ry; p.sp = 0; p.atk = -1; }
     else {
+      if (!s.stay && H.deck && !dragon && Math.abs(p.y - H.y) > 1) { p.x = H.x; p.z = H.z; p.y = H.y; }
       if (!s.stay && (D > 42 || (H.ride && D > 25))) { p.x = H.x - Math.sin(H.yaw) * 2.5; p.z = H.z - Math.cos(H.yaw) * 2.5; p.y = Math.max(surfaceAt(p.x, p.z, H.y + 2), -.3); }
       if (f) { tx = f.x; tz = f.z; stop = f.d.r + (dragon ? 7 + size * 5 : 1.25); } else if (s.stay) [tx, tz] = s.stay; else { // walk beside you, and never stand between you and the camera
         const [fx, fz] = fwd(), front = Math.atan2(fx, fz), r = 2 + size * (dragon ? 7 : .3), a = front + p.side * (dragon ? 1.75 - size : 1.6), at0 = Math.atan2(p.x - H.x, p.z - H.z), inWay = D < cam.dist + 4 && Math.abs(angDiff(at0, front + PI)) < .55 + size * (dragon ? 1.1 : .1);
@@ -83,13 +84,14 @@ function seatRider(g) { const s = dragonSize(), up = 3.35 * s - .62; g.position.
 function petNear(t) {
   const P = S.pets, dH = o => dist2(o.x, o.z, H.x, H.z); if (H.swim) return;
   if (!P.wolf && S.inv.meat > 0) for (const f of foes) if (Object.hasOwn(COATS, f.type)) t(f, dH(f), 6.5, 'tame', `Give the ${COATS[f.type][0].toLowerCase()} some meat (${f.fed || 0} of 3)`, -4);
+  if (!P.wolf && !(S.inv.meat > 0)) for (const f of foes) if (Object.hasOwn(COATS, f.type)) t(f, dH(f), 6.5, 'tame', 'This wolf looks hungry. Bring it 3 meat', -4);
   if (!P.egg && !P.dragon) t(NEST, dH(NEST), 3, 'nest', 'Take the dragon egg', -2);
   if (P.egg === 1 && fireNear(H.x, H.z, 5.5)) t({ x: H.x + Math.sin(H.yaw) * 1.3, z: H.z + Math.cos(H.yaw) * 1.3, box: [0, .1, .1] }, 2, 3, 'warm', 'Put the egg by the fire', 0);
   if (P.egg && P.egg !== 1 && !fireNear(P.egg.x, P.egg.z, 7)) t({ ...P.egg, box: [0, .9, .5] }, dH(P.egg), 2.4, 'lift', 'Pick up the egg. It needs a fire', -1);
   const d = pets.dragon, w = pets.wolf; if (d) { d.box = [.1, 3.4 * dragonSize(), 2.6 * dragonSize()]; if (age() === 3) t(d, dH(d), 4.2, 'ride', 'Ride ' + petName('dragon'), .4); else if (hungry() && S.inv.meat > 0) t(d, dH(d), 3, 'feed', `Feed ${petName('dragon')} (${P.dragon.fed} of ${GROWN})`, -.8); else t(d, dH(d), 2, 'stroke', 'Stroke ' + petName('dragon'), 3); } if (w) { w.box = [.1, 1.3, .7]; t(w, dH(w), 2, 'stroke', 'Stroke ' + petName('wolf'), 3); }
 }
 function petUse(k, o) {
-  if (k === 'tame') { if (!(S.inv.meat > 0) || o.dead) return true; S.inv.meat--; o.fed = (o.fed || 0) + 1; o.calmT = 9; o.hp = o.d.hp; hearts(o.x, o.y + 1.6, o.z); SFX.pick(); if (o.fed < 3) { toast(o.fed === 1 ? 'It sniffs the meat and eats it' : 'Its tail is wagging. One more!'); return true; } S.pets.wolf = { kind: o.type, name: '', stay: null }; const { x, z } = o; dropFoe(o, 400); spawnPet('wolf', x, z); hearts(x, groundAt(x, z) + 1.5, z); SFX.big(); banner('You tamed a wolf!', 'Press P to give your wolf a name'); save(); return true; }
+  if (k === 'tame') { if (o.dead) return true; if (!(S.inv.meat > 0)) { toast('Hesta sells meat at the market stall. Goblins drop it too'); SFX.no(); return true; } S.inv.meat--; o.fed = (o.fed || 0) + 1; o.calmT = 9; o.hp = o.d.hp; hearts(o.x, o.y + 1.6, o.z); SFX.pick(); if (o.fed < 3) { toast(o.fed === 1 ? 'It sniffs the meat and eats it' : 'Its tail is wagging. One more!'); return true; } S.pets.wolf = { kind: o.type, name: '', stay: null }; const { x, z } = o; dropFoe(o, 400); spawnPet('wolf', x, z); hearts(x, groundAt(x, z) + 1.5, z); SFX.big(); banner('You tamed a wolf!', 'Press P to give your wolf a name'); save(); return true; }
   if (k === 'nest') { startJob('pick', o.x, o.z, () => { S.pets.egg = 1; layEgg(); SFX.good(); banner('A dragon egg!', 'Put it by a fire to hatch it'); save(); }); return true; }
   if (k === 'warm') { startJob('pick', o.x, o.z, () => { S.pets.egg = { x: o.x, z: o.z, t: 0 }; layEgg(); toast('The egg is getting warm. Come back in 2 minutes'); SFX.good(); save(); }); return true; }
   if (k === 'lift') { S.pets.egg = 1; layEgg(); save(); return true; } if (k === 'ride') { mount(); return true; } if (k === 'feed') { feedDragon(); return true; }
