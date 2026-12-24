@@ -18,6 +18,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/treasure.js` | Treasure maps, and old boats to mend |
 | `js/work.js` | Chopping, mining, building, farming and chests: tools and animations |
 | `js/mouse.js` | The pointer: looking around, and Ctrl to free the pointer and click on things |
+| `js/story.js` | The opening, the clues, the sixth land and the last battle |
 | `js/touch.js` | Playing on phones and tablets: the stick, the buttons and tapping |
 | `js/ui.js` | Menus, the title screen and starting the game |
 
