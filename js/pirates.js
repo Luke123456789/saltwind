@@ -70,7 +70,7 @@ function stepPirates(dt) {
   if (H.deck && !H.ride && H.y > H.deck.plat.y - .7 && H.y < H.deck.plat.y + .7 && H.deck.plat.y > 0) { const o = { deck: H.deck, x: H.x, z: H.z }; keepOnDeck(o); H.x = o.x; H.z = o.z; } // the rails
   for (const s of SHIPS) {
     const g = s.B.g, me = H.boat || (H.ride ? H : null), D = dist2(H.x, H.z, s.x, s.z);
-    if (s.state === 'gone') { s.wait -= dt; if (s.wait <= 0 && (!s.ghost || nightness > .6) && D > 60) { const w = s.wait; resetShip(s); s.wait = w; s.state = 'sail'; g.visible = true; } else continue; }
+    if (s.state === 'gone') { s.wait -= dt; if (s.wait <= 0 && (s.ghost ? nightness > .6 && D > 15 : D > 60)) { const w = s.wait; resetShip(s); s.wait = w; s.state = 'sail'; g.visible = true; } else continue; }
     if (s.ghost) { if (nightness < .4 && s.state !== 'held' && s.state !== 'sink') { s.fade -= dt * .5; if (s.fade <= 0) { resetShip(s); g.visible = false; continue; } } else s.fade = Math.min(1, s.fade + dt * .4); if (Math.random() < .2) puff(s.x + Math.random() * 8 - 4, 1, s.z + Math.random() * 8 - 4, '#9ffff0', 1, .5, 1.2, 1, 1.2, -.3); }
     if (s.state === 'sail' || s.state === 'hunt') {
       const danger = me && D < 75 && dist2(s.x, s.z, s.cx, s.cz) < 170; if (s.state === 'sail' && danger && mode === 'play') { s.state = 'hunt'; if (once('sawpirate')) banner(s.ghost ? 'A ghost ship!' : 'Pirates!', S.own.cannon ? 'Click to fire your cannons' : 'Sail away, or get close and jump aboard'); else toast(s.name + ' is after you!'); SFX.roar(); }
