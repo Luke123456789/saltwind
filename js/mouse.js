@@ -1,6 +1,7 @@
 // The mouse. Normally it turns the view. Press Ctrl to free the pointer and click on things, and Ctrl again to go back.
 const view = $('view');
 const ptr = { x: 0, y: 0, on: false }; // where the free pointer is; on: over the world, not over a button
+let touch = false; // playing with thumbs, see touch.js
 let free = false, hover = null, holdNode = null, misses = 0, ever = false, canLock = true, wasLocked = false;
 const locked = () => document.pointerLockElement === view;
 function lock() { if (free || !canLock || !view.requestPointerLock || locked()) return; try { const p = view.requestPointerLock(); p && p.catch && p.catch(() => { }); } catch (e) { noLock(); } }
@@ -28,7 +29,7 @@ function ptrDir() {
   const f = pickFoe(), g = f || ptrGround();
   if (g) { const dx = g.x - H.x, dz = g.z - H.z, d = Math.hypot(dx, dz); return d > .7 ? [dx / d, dz / d] : [Math.sin(H.yaw), Math.cos(H.yaw)]; }
   if (ptr.on) { const d = Math.hypot(_ray.x, _ray.z) || 1; return [_ray.x / d, _ray.z / d]; }
-  return fwd();
+  return touch && !H.boat && !H.ride ? facing() : fwd();
 }
 // A spot on the ground for spells that land somewhere: the pointer, but no further than max.
 function ptrSpot(max, usual) { const g = ptrGround(), [fx, fz] = ptrDir(), d = g ? Math.min(max, dist2(g.x, g.z, H.x, H.z)) : usual; return [H.x + fx * d, H.z + fz * d]; }
@@ -62,10 +63,10 @@ function stepMouse() {
 }
 const look = (dx, dy) => { const k = .0024 * S.sens; cam.yaw -= dx * k; cam.pitch = clamp(cam.pitch + dy * k, -.5, 1.25); };
 document.addEventListener('mousemove', e => {
-  if (free) { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = e.target === view; return; }
+  if (touch) return; if (free) { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = e.target === view; return; }
   if (mode !== 'play' || panel) return; if (locked()) look(clamp(e.movementX, -220, 220), clamp(e.movementY, -220, 220)); else if (e.buttons) look(e.movementX * 1.6, e.movementY * 1.6);
 });
-view.addEventListener('mousedown', e => {
+view.addEventListener('mousedown', e => { if (touch) return;
   startAudio(); if (mode !== 'play' || panel) return; view.focus();
   if (!free) { const l = locked(); if (!l) { lock(); if (canLock) return; } if (e.button === 2) { if (l) cast(H.last ?? S.slots[0]); return; } if (building) return placeBuild(); keys.Mouse0 = l; return attack(); }
   ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true;
@@ -79,10 +80,10 @@ addEventListener('mouseup', () => { keys.Mouse0 = 0; holdNode = null; }); view.a
 view.addEventListener('wheel', e => { if (mode === 'play') cam.dist = clamp(cam.dist + Math.sign(e.deltaY) * .7, 3.5, 15); }, { passive: true });
 
 // Things on the screen that can be clicked: the message, the spells and potions, and the little map.
-const press = (id, f) => $(id).addEventListener('mousedown', e => { e.preventDefault(); if (e.button || mode !== 'play' || panel) return; startAudio(); ptr.on = false; f(e); });
+const press = (id, f) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); if (e.button || mode !== 'play' || panel) return; startAudio(); ptr.on = false; f(e); });
 press('prompt', () => near && !building && interact());
 press('belt', e => { const s = e.target.closest('.slot'); if (!s) return; if (s.id === 'slh') drink('hpot'); else if (s.id === 'slm') drink('mpot'); else cast(S.slots[+s.id.slice(2)]); });
 press('mini', () => openPanel('map'));
 
 // Ctrl + W closes a browser tab and a page cannot stop that, so make the browser ask first.
-addEventListener('beforeunload', e => { if (mode === 'title') return; save(); e.preventDefault(); e.returnValue = ''; });
+addEventListener('beforeunload', e => { if (mode === 'title') return; save(); if (touch) return; e.preventDefault(); e.returnValue = ''; });

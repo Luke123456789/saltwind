@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>The Saltwind Isles</title>
-<meta name="description" content="The Saltwind Isles is a single-player 3D open-world fantasy adventure game for a computer with a keyboard and mouse. The player gathers, crafts, builds a home, sails boats to five lands, learns magic from shrines and fights monsters, running a farm on an island of their own, and winning over each land until all five are united, then plays on. Low-poly storybook look with a day and night sky. A sandbox action RPG, open world, crafting and survival game.">
+<meta name="description" content="The Saltwind Isles is a single-player 3D open-world fantasy adventure game for computers, phones and tablets. The player gathers, crafts, builds a home, sails boats to five lands, learns magic from shrines and fights monsters, running a farm on an island of their own, and winning over each land until all five are united, then plays on. Low-poly storybook look with a day and night sky. A sandbox action RPG, open world, crafting and survival game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Uncial+Antiqua&display=swap">
 <style>
 :root{color-scheme:dark;--deep:#0d2f36;--panel:#0f363df2;--line:#2c6068;--ink:#fbf3dc;--soft:#b9d3cf;--gold:#ffd257;--red:#ff6f61}
@@ -23,7 +23,7 @@ h1,h2,.uncial{font-family:"Uncial Antiqua","Palatino Linotype",serif;font-weight
 #title p{margin:10px 0 22px;max-width:36em;font-size:19px}#title .row{display:flex;gap:12px;flex-wrap:wrap}#title button{min-height:54px;font-size:20px;padding:0 28px}#title small{display:block;margin-top:16px;color:var(--soft);font-size:15px}
 </style>
 <section id="title"><h1>The Saltwind Isles</h1><p>The five lands were one people once. Sail to each, win their trust, beat what haunts them and bring them back together. Or just go exploring.</p>
-<div class="row" id="titleBtns"><span id="loading">Raising the islands…</span></div><small>Needs a keyboard and a mouse or trackpad. Your game saves by itself.</small></section>
+<div class="row" id="titleBtns"><span id="loading">Raising the islands…</span></div><small id="playNote"></small></section>
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #06232ccc}
 #fame{position:absolute;left:18px;top:14px;width:min(290px,44vw)}#fame h2{font-size:22px}#pips{display:flex;gap:7px;margin-top:7px}#pips i{width:34px;height:40px;background:#0a2a31cc;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);display:flex;align-items:flex-end}#pips u{display:block;width:100%}#pips i:not(.in){opacity:.8}
@@ -49,9 +49,9 @@ h1,h2,.uncial{font-family:"Uncial Antiqua","Palatino Linotype",serif;font-weight
  <div id="mini"><canvas id="miniC" width="328" height="328"></canvas><span id="clockT"></span></div>
  <div id="boss" hidden><h2 id="bossN"></h2><div class="bar"><u id="bossB"></u></div></div>
  <div id="vit"><div class="bar hp"><u id="hpB"></u><b id="hpT"></b></div><div class="bar mp"><u id="mpB"></u></div><div class="bar st"><u id="stB"></u></div></div>
- <div id="belt"></div><div id="hint"></div><div id="buffs"></div><div id="prompt" hidden></div><div id="got"></div><div id="toasts" role="status"></div><div id="dot" hidden></div>
+ <div id="belt"></div><div id="hint"></div><div id="buffs"></div><div id="prompt" hidden></div><div id="got"></div><div id="toasts" role="status"></div><div id="dot" hidden></div><div id="stick"><i id="knob"></i></div><div id="pad"></div><button id="menuB">Menu</button>
  <div id="banner"><h2 id="banT"></h2><p id="banS"></p></div>
-</div><div id="red"></div><div id="fade"><div id="fadeText" class="uncial"></div></div>
+</div><div id="turn" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="34" y="18" width="32" height="56" rx="6" fill="none" stroke="#fff6da" stroke-width="5" opacity=".45"/><rect x="22" y="52" width="56" height="32" rx="6" fill="#0d2f36" stroke="#ffd257" stroke-width="5"/></svg><b class="uncial">Turn your phone sideways</b></div><div id="red"></div><div id="fade"><div id="fadeText" class="uncial"></div></div>
 <style>
 #shade{position:fixed;inset:0;background:#06232c80;display:grid;place-items:center;padding:16px}
 #panel{background:var(--panel);border-radius:18px;width:min(980px,100%);max-height:min(760px,92vh);display:flex;flex-direction:column;overflow:hidden}
@@ -78,7 +78,27 @@ h1,h2,.uncial{font-family:"Uncial Antiqua","Palatino Linotype",serif;font-weight
 @media(max-width:720px){#look{top:42%;width:100%}#look header{padding:12px 18px}#look h2{display:none}}
 </style>
 <section id="look" hidden aria-labelledby="lkTitle"><header><h2 id="lkTitle">Make your hero</h2><label for="lkName">Name<input id="lkName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="What should people call you?"></label></header><div id="lkBody"></div><footer><button id="lkRandom">Surprise me</button><button id="lkBack">Cancel</button><button id="lkDone" class="go"></button></footer></section>
+<style>
+#stick,#pad,#menuB{display:none}#turn{position:fixed;inset:0;z-index:9;background:#0d2f36;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;font-size:26px;padding:20px}#turn svg{width:130px}
+.touch,.touch #view{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.touch #body,.touch #lkBody{touch-action:pan-y;overscroll-behavior:contain}
+.touch{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--b:max(12px,env(safe-area-inset-bottom))}
+.touch #stick{display:block;position:absolute;left:calc(var(--l) + 76px);top:calc(100% - var(--b) - 76px);width:124px;height:124px;margin:-62px;border-radius:50%;background:#0f363d59;border:3px solid #fff6da66}.touch #stick.on{background:#0f363d99;border-color:#fff6dacc}.touch #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff6dab3}.touch #stick.on #knob{background:var(--gold)}
+.touch #pad{display:block}.touch .pb{pointer-events:auto;position:absolute;width:66px;height:66px;min-height:0;padding:0 4px;border-radius:50%;background:#0f363dcc;border:3px solid #fff6da80;font-size:15px;text-shadow:none;touch-action:none}.touch .pb.big{width:92px;height:92px;font-size:19px;background:#8a3a2ee0;border-color:#ffd257}.touch .pb:active{background:var(--gold);color:#3a2405}
+.touch .p0{right:var(--r);bottom:var(--b)}.touch .p1{right:calc(var(--r) + 102px);bottom:var(--b)}.touch .p2{right:calc(var(--r) + 80px);bottom:calc(var(--b) + 76px)}.touch .p3{right:var(--r);bottom:calc(var(--b) + 102px)}.touch .build .p0{background:#2f7f4ae0}
+.touch #menuB{display:block;pointer-events:auto;position:absolute;right:calc(var(--r) + 124px);top:12px;min-height:46px;background:#0f363de6;border:2px solid #fff6da66;text-shadow:none}
+.touch #fame{left:var(--l);top:10px;width:230px}.touch #fame h2{font-size:17px}.touch #pips{gap:5px;margin-top:4px}.touch #pips i{width:20px;height:24px}
+.touch #vit{left:var(--l);top:66px;bottom:auto;width:170px;gap:4px}.touch #ideas{display:none}.touch #buffs{left:calc(var(--l) + 180px);top:66px;bottom:auto;font-size:15px}
+.touch #mini{right:var(--r);top:10px;width:108px;font-size:14px;line-height:1.1}.touch #mini canvas{width:108px;height:108px;border-width:3px}
+.touch #belt{bottom:var(--b);gap:5px;left:calc(50% - 26px)}.touch .slot{width:44px;height:48px;border-radius:10px}.touch .slot svg{width:27px;height:27px}.touch .slot kbd{display:none}
+.touch #prompt{bottom:calc(var(--b) + 62px);left:calc(50% - 26px);padding:13px 22px;font-size:19px;background:var(--gold);color:#3a2405;text-shadow:none;max-width:52vw;overflow:hidden;text-overflow:ellipsis}.touch #prompt kbd{display:none}
+.touch #hint{bottom:calc(var(--b) + 122px);max-width:46vw;font-size:16px}.touch #toasts{top:136px;right:var(--r);width:min(230px,32vw);gap:4px}.touch #toasts div{font-size:14px;padding:4px 10px}.touch #toasts div:nth-last-child(n+3){display:none}.touch #got{bottom:auto;top:108px;left:var(--l);transform:none;font-size:15px}.touch #banner{top:14%}.touch #banner h2{font-size:clamp(26px,5vw,48px)}.touch #banner p{font-size:17px}.touch #boss{top:10px;width:30vw}.touch #boss h2{font-size:16px}
+.touch #shade{padding:6px var(--r) 6px var(--l)}.touch #panel{max-height:calc(100dvh - 12px);width:100%}.touch #tabs{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.touch #panel header{padding:6px 8px 6px 16px;flex-wrap:nowrap}.touch #panel header h2{font-size:20px;flex:0 1 auto;white-space:nowrap;margin-right:auto}.touch #panel header button{flex:none;padding:0 11px}.touch #pClose{background:#1b4f57!important;color:var(--ink)!important}.touch #body{padding:12px 16px 18px}.touch #mapC{max-height:calc(100dvh - 90px)}
+@media(max-height:520px){.touch #title{justify-content:center;padding:16px max(28px,env(safe-area-inset-left))}.touch #title h1{font-size:44px}.touch #title p{font-size:16px;margin:8px 0 14px}.touch #title small{margin-top:10px}
+.touch #look{width:min(430px,54%);right:0;top:0;padding-right:env(safe-area-inset-right)}.touch #look h2{display:none}.touch #look header{padding:8px 14px}.touch #look header label{grid-template-columns:auto 1fr;align-items:center;gap:10px}.touch #lkName{height:42px;font-size:17px}.touch #lkBody{padding:0 14px 12px}.touch #lkBody h3{margin:12px 0 8px;font-size:18px}.touch #look footer{padding:8px 14px}.touch #look footer button{min-height:44px;padding:0 12px;font-size:16px}}
+@media(max-width:760px){.touch .slot{width:38px}.touch #belt{gap:4px}}
+@media(max-height:360px){.touch .pb{width:58px;height:58px}.touch .pb.big{width:82px;height:82px}.touch .p1{right:calc(var(--r) + 90px)}.touch .p2{right:calc(var(--r) + 70px);bottom:calc(var(--b) + 66px)}.touch .p3{bottom:calc(var(--b) + 90px)}}
+</style>
 <div id="shade" hidden><div id="panel" role="dialog" aria-labelledby="pTitle"><header><h2 id="pTitle"></h2><nav id="tabs"></nav><button id="pClose">Close</button></header><div id="body"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/world.js"></script><script src="js/models.js"></script><script src="js/gear.js"></script><script src="js/game.js"></script><script src="js/work.js"></script><script src="js/look.js"></script><script src="js/pirates.js"></script><script src="js/pets.js"></script><script src="js/treasure.js"></script><script src="js/houses.js"></script><script src="js/mouse.js"></script><script src="js/ui.js"></script>
+<script src="js/world.js"></script><script src="js/models.js"></script><script src="js/gear.js"></script><script src="js/game.js"></script><script src="js/work.js"></script><script src="js/look.js"></script><script src="js/pirates.js"></script><script src="js/pets.js"></script><script src="js/treasure.js"></script><script src="js/houses.js"></script><script src="js/mouse.js"></script><script src="js/touch.js"></script><script src="js/ui.js"></script>
 </body></html>

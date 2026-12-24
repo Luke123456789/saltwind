@@ -74,7 +74,7 @@ $('look').addEventListener('input', e => { if (e.target.dataset.s) { S.look[e.ta
 $('lkName').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 document.addEventListener('mousemove', e => { if (mode === 'look' && e.buttons && e.target === view) H.yaw += e.movementX * .011; }); // drag to turn round
 function lookCam() { // stand in front of the hero, who is beside the panel
-  const side = innerWidth > 720, fy = Math.sin(lookYaw), fz = Math.cos(lookYaw), d = side ? 3.1 : 4.4, vw = 2 * Math.tan(camera.fov * PI / 360) * d * camera.aspect, off = side ? vw * Math.min(.5, 230 / innerWidth) : 0, rx = fz, rz = -fy, down = side ? 0 : -1.05;
+  const side = innerWidth > 720 || innerWidth > innerHeight * 1.2, fy = Math.sin(lookYaw), fz = Math.cos(lookYaw), d = side ? 3.1 : 4.4, vw = 2 * Math.tan(camera.fov * PI / 360) * d * camera.aspect, off = side ? vw * Math.min(.5, 230 / innerWidth) : 0, rx = fz, rz = -fy, down = side ? 0 : -1.05;
   const x = H.x + fy * d + rx * off, z = H.z + fz * d + rz * off, y = Math.max(H.y + 1.5, groundAt(x, z) + .5); camera.position.set(x, y, z); camera.lookAt(H.x + rx * off, H.y + 1.12 + down, H.z + rz * off); HIDE.value = 0;
 }
 function lookSun() { const a = lookYaw + .55, t = sun.target.position; sun.position.set(t.x + Math.sin(a) * 90, t.y + 75, t.z + Math.cos(a) * 90); } // light from the front, so colours look right

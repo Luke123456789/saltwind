@@ -1,6 +1,6 @@
 # The Saltwind Isles
 
-A single-player, open-world 3D fantasy game for a computer with a keyboard and mouse.
+A single-player, open-world 3D fantasy game for computers, phones and tablets.
 
 ## Where things are
 
@@ -18,6 +18,7 @@ A single-player, open-world 3D fantasy game for a computer with a keyboard and m
 | `js/treasure.js` | Treasure maps, and old boats to mend |
 | `js/work.js` | Chopping, mining, building, farming and chests: tools and animations |
 | `js/mouse.js` | The pointer: looking around, and Ctrl to free the pointer and click on things |
+| `js/touch.js` | Playing on phones and tablets: the stick, the buttons and tapping |
 | `js/ui.js` | Menus, the title screen and starting the game |
 
 ## Try it on your computer
@@ -26,7 +27,7 @@ Run `npx serve` in this folder, then open the address it shows.
 
 ## Put a change live
 
-Push to `main`. Netlify is meant to be linked to this repo, with no build command.
+Push to `main`. GitHub Pages puts it live by itself, and it is free. (Settings, Pages, Deploy from a branch, `main`.)
 
 ## Saves
 
