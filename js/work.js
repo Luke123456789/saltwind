@@ -54,7 +54,7 @@ function showTool() {
 }
 
 // ---------- trees that fall ----------
-const falling = [], stumps = [], cracked = new Map(), chunks = [], rising = [];
+const falling = [], stumps = [], cracked = new Map(), rising = [];
 const BARK = { oak: '#7a5638', birch: '#e8e3d6', pine: '#5f4636', bogtree: '#4a4238', palm: '#a57c4b', charred: '#29242a' }, LEAF = { oak: ['#4f9440', '#7bbd55'], birch: ['#b8cf55', '#d3dc6a'], pine: ['#2f6b5c', '#438a70'], bogtree: ['#5d7f45', '#6b8c4c'], palm: ['#6da648', '#58923f'], charred: ['#352d33', '#5a5058'] }, TALL = { oak: 5, birch: 5.4, pine: 6.4, bogtree: 4.8, palm: 4.4, charred: 4 };
 function fell(n) {
   const a = Math.atan2(n.x - H.x, n.z - H.z), len = TALL[n.type] * n.s, g = new T.Group(), m = new T.Mesh(NODES[n.type].geo, n.im.material); m.castShadow = true; m.scale.setScalar(n.s); m.rotation.y = n.ry - a; m.position.y = -.3 * n.s; g.add(m); g.rotation.order = 'YXZ'; g.position.set(n.x, n.y + .3 * n.s, n.z); g.rotation.y = a; scene.add(g);
@@ -81,7 +81,7 @@ function crack(n) { // the more it has been hit, the wider the dark gaps
 }
 function shatter(n) {
   const old = cracked.get(n); if (old) { scene.remove(old); old.children[old.children.length - 1].geometry.dispose(); cracked.delete(n); } const P = piecesOf(n.type), c = Math.cos(n.ry), s = Math.sin(n.ry);
-  for (const q of P.list) { const m = new T.Mesh(q.geo, P.mat), x = (q.x * c + q.z * s) * n.s, z = (q.z * c - q.x * s) * n.s, d = Math.hypot(x, z) || 1, v = 1.6 + Math.random() * 1.8; m.castShadow = true; m.position.set(n.x + x, n.y + q.y * n.s, n.z + z); m.rotation.y = n.ry; m.scale.setScalar(n.s * .8); scene.add(m); chunks.push({ m, s: n.s * .8, vx: x / d * v, vz: z / d * v, vy: 2.6 + Math.random() * 2.4, rx: (Math.random() - .5) * 9, rz: (Math.random() - .5) * 9, t: 0 }); }
+  for (const q of P.list) { const m = new T.Mesh(q.geo, P.mat), x = (q.x * c + q.z * s) * n.s, z = (q.z * c - q.x * s) * n.s, d = Math.hypot(x, z) || 1, v = 1.6 + Math.random() * 1.8; m.castShadow = true; m.position.set(n.x + x, n.y + q.y * n.s, n.z + z); m.rotation.y = n.ry; m.scale.setScalar(n.s * .8); bit(m, x / d * v, 2.6 + Math.random() * 2.4, z / d * v, corners(.26 * n.s, .2 * n.s, .26 * n.s), 3.2).m = 25; }
   puff(n.x, n.y + .7, n.z, ['#b8b4a8', '#8f8a80', '#d8d2c4'], 20, 4, 3, 1.5, .8, 5); hiss(.4, 500, .4, 140, .5); tone(95, .25, 'triangle', .25, 45); if (!calm) cam.shake = Math.max(cam.shake, .16);
 }
 function growIn(o) { o.g.scale.y = .08; rising.push({ g: o.g, t: 0 }); }
@@ -90,12 +90,11 @@ function stepWork(dt) {
   for (let i = falling.length - 1; i >= 0; i--) {
     const f = falling[i]; f.t += dt;
     if (!f.down) { f.v += Math.sin(f.ang) * 5.2 * dt + dt * .35; f.ang += f.v * dt; if (f.ang >= f.rest) { f.ang = f.rest; f.down = f.t; f.v = 0; SFX.boom(); if (!calm) cam.shake = Math.max(cam.shake, .3); for (let q = .25; q <= 1; q += .19) { const x = f.n.x + Math.sin(f.a) * f.len * q, z = f.n.z + Math.cos(f.a) * f.len * q; puff(x, Math.max(groundAt(x, z), 0) + .4, z, q > .5 ? LEAF[f.n.type] : '#d8caa0', 9, 3.5, 3, 1.3, .9, 5); } } }
-    else { const k = f.t - f.down; f.g.rotation.x = f.ang - Math.sin(Math.min(1, k / .3) * PI) * .05; if (k > 1.2) { const s = 1 - (k - 1.2) / .45; if (s <= 0) { for (let q = .2; q < 1; q += .3) puff(f.n.x + Math.sin(f.a) * f.len * q, f.g.position.y + .3, f.n.z + Math.cos(f.a) * f.len * q, '#c79a62', 5, 2, 3, .9, .6); scene.remove(f.g); falling.splice(i, 1); } else f.g.children[0].scale.set(f.n.s * s, f.n.s, f.n.s * s); } continue; }
+    else { const k = f.t - f.down; f.g.rotation.x = f.ang - Math.sin(Math.min(1, k / .3) * PI) * .05; if (k > 1.2) { if (!f.log) f.log = fellLog(f); const s = 1 - (k - 1.2) / .45; if (s <= 0) { for (let q = .2; q < 1; q += .3) puff(f.n.x + Math.sin(f.a) * f.len * q, f.g.position.y + .3, f.n.z + Math.cos(f.a) * f.len * q, '#c79a62', 5, 2, 3, .9, .6); scene.remove(f.g); falling.splice(i, 1); } else f.g.children[0].scale.set(f.n.s * s, f.n.s, f.n.s * s); } continue; }
     f.g.rotation.x = f.ang;
   }
   for (let i = stumps.length - 1; i >= 0; i--) if (!stumps[i].n.gone) { scene.remove(stumps[i].s); stumps[i].s.geometry.dispose(); stumps.splice(i, 1); }
-  for (let i = chunks.length - 1; i >= 0; i--) { const c = chunks[i], p = c.m.position; c.t += dt; c.vy -= 15 * dt; p.x += c.vx * dt; p.y += c.vy * dt; p.z += c.vz * dt; const g = Math.max(groundAt(p.x, p.z), -.3) + .16; if (p.y < g) { p.y = g; c.vy = c.vy < -2 ? -c.vy * .3 : 0; c.vx *= .5; c.vz *= .5; c.rx *= .35; c.rz *= .35; } c.m.rotation.x += c.rx * dt; c.m.rotation.z += c.rz * dt; const s = 1 - smooth(1.3, 1.9, c.t); c.m.scale.setScalar(c.s * s + .001); if (c.t > 1.9) { scene.remove(c.m); chunks.splice(i, 1); } }
   for (let i = rising.length - 1; i >= 0; i--) { const r = rising[i]; r.t += dt / .85; const k = Math.min(1, r.t); r.g.scale.y = k >= 1 ? 1 : .08 + .92 * (Math.floor(k * 3) + smooth(.35, .9, k * 3 % 1)) / 3; if (k >= 1) rising.splice(i, 1); }
 }
 // Put everything back, for when a game is loaded.
-function clearWork() { H.job = null; for (const f of falling) scene.remove(f.g); for (const s of stumps) scene.remove(s.s); for (const c of chunks) scene.remove(c.m); for (const r of rising) r.g.scale.y = 1; for (const [n, g] of cracked) { scene.remove(g); n.hp = NODES[n.type].hp; setInst(n.im, n.i, n.x, n.y, n.z, n.ry, n.s); } falling.length = stumps.length = chunks.length = rising.length = 0; cracked.clear(); }
+function clearWork() { H.job = null; for (const f of falling) scene.remove(f.g); for (const s of stumps) scene.remove(s.s); clearBodies(); for (const r of rising) r.g.scale.y = 1; for (const [n, g] of cracked) { scene.remove(g); n.hp = NODES[n.type].hp; setInst(n.im, n.i, n.x, n.y, n.z, n.ry, n.s); } falling.length = stumps.length = rising.length = 0; cracked.clear(); }

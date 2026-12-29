@@ -20,6 +20,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/mouse.js` | The pointer: looking around, and Ctrl to free the pointer and click on things |
 | `js/story.js` | The opening, the clues, the sixth land and the last battle |
 | `js/grow.js` | Bosses, pirates and ghosts that get stronger as you do, and their new moves |
+| `js/physics.js` | Things that fall, roll, float, smash and explode, and how boats ride the waves |
 | `js/touch.js` | Playing on phones and tablets: the stick, the buttons and tapping |
 | `js/ui.js` | Menus, the title screen and starting the game |
 
