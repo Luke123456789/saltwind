@@ -50,11 +50,13 @@ const MODELS = {
     return { g, anim(t, sp, a) { const k = Math.sin(t * (4 + sp * 5)); b.scale.set(1 - k * .1, 1 + k * .14, 1 - k * .1); b.position.y = .5 + Math.max(0, k) * .4 * sp + (a >= 0 ? Math.sin(a * PI) * .5 : 0); } };
   },
   wolf(o = {}) {
-    const c = o.c || '#77727a', d = o.d || '#4d4a55', body = mesh([[cyl(.32, .27, 1.15, 7), c, 0, .82, 0, PI / 2], [ico, d, 0, .98, .32, 0, 0, 0, .4, .36, .42], [cone(.13, .75, 5), d, 0, .95, -.8, -2.1]]),
+    const c = o.c || '#77727a', d = o.d || '#4d4a55', body = mesh([[cyl(.32, .27, 1.15, 7), c, 0, .82, 0, PI / 2], [ico, d, 0, .98, .32, 0, 0, 0, .4, .36, .42]]), tail = at(mesh([[cone(.13, .8, 5), d, 0, 0, -.34, -PI / 2]]), 0, .95, -.52),
       head = mesh([[ico, c, 0, 0, 0, 0, 0, 0, .27, .25, .3], [box, c, 0, -.06, .32, 0, 0, 0, .19, .17, .34], [box, '#1f1c22', 0, .0, .5, 0, 0, 0, .1, .07, .05], [cone(.09, .25, 4), d, -.15, .27, -.05], [cone(.09, .25, 4), d, .15, .27, -.05], [box, '#f5f1e6', 0, -.17, .38, 0, 0, 0, .13, .05, .2]]);
     head.add(mesh([[box, o.eye || '#ffd84d', -.12, .06, .22, 0, 0, 0, .06, .05, .06], [box, o.eye || '#ffd84d', .12, .06, .22, 0, 0, 0, .06, .05, .06]], glowMat)); at(head, 0, 1.12, .68);
-    const L = bake([[cyl(.09, .06, .65, 5), d, 0, -.3, 0], [box, d, 0, -.62, .04, 0, 0, 0, .13, .08, .2]]), l = legsSet(4, L, [[-.18, .68, .42], [.18, .68, .42], [-.18, .68, -.42], [.18, .68, -.42]]), b = grp(body, head, ...l), g = grp(b);
-    return { g, anim(t, sp, a) { l.forEach((e, i) => e.rotation.x = Math.sin(t * 12 + (i % 3 ? PI : 0)) * .8 * sp); head.rotation.x = Math.sin(t * 2) * .06 + (a >= 0 ? -Math.sin(a * PI) * .6 : 0); b.position.z = a >= 0 ? Math.sin(a * PI) * .7 : 0; b.position.y = Math.abs(Math.sin(t * 12)) * .07 * sp; } };
+    const L = bake([[cyl(.09, .06, .65, 5), d, 0, -.3, 0], [box, d, 0, -.62, .04, 0, 0, 0, .13, .08, .2]]), l = legsSet(4, L, [[-.18, .68, .42], [.18, .68, .42], [-.18, .68, -.42], [.18, .68, -.42]]), b = grp(body, tail, head, ...l), g = grp(b);
+    return { g, anim(t, sp, a, st = {}) { // st.ph: how far its feet have walked. st.rest: sitting down
+      const ph = st.ph ?? t * 12, r = st.rest || 0; l.forEach((e, i) => { e.rotation.x = Math.sin(ph + (i % 3 ? PI : 0)) * .8 * Math.min(1, sp) + (i > 1 ? -1.15 : .42) * r; e.position.y = .68 + (i > 1 ? -.36 : .05) * r; e.position.z = (i > 1 ? -.42 : .42) + (i > 1 ? .12 : 0) * r; }); body.rotation.x = -.42 * r; body.position.y = -.1 * r; body.position.z = .32 * r; tail.position.y = .95 - .42 * r; tail.rotation.x = st.pet ? .5 - sp * .7 - .2 * r : -.5; tail.rotation.y = Math.sin(t * (st.happy ? 13 : 3)) * (st.happy ? .6 : .15);
+      head.position.y = 1.12 + .13 * r; head.position.z = .68 - .17 * r; head.rotation.x = Math.sin(t * 2) * .06 + (a >= 0 ? -Math.sin(a * PI) * .6 : 0) - .1 * r; head.rotation.y = (st.look || 0) * .8; b.position.z = a >= 0 ? Math.sin(a * PI) * .7 : 0; b.position.y = Math.abs(Math.sin(ph)) * .07 * sp; } };
   },
   goblin(o = {}) {
     const P = person({ skin: o.skin || '#8fae4c', tunic: o.tunic || '#7d4b35', legs: '#4b3a2d', ears: 1, hair: '#33402a', s: .82 }); P.armR.add(at(mesh([[cyl(.05, .11, .75, 6), '#6b4c30', 0, .3, 0], [cone(.04, .14, 4), '#d9d4c4', .1, .5, 0, 0, 0, -1.5], [cone(.04, .14, 4), '#d9d4c4', -.1, .58, 0, 0, 0, 1.5]]), 0, -.6, .1)).children.at(-1).rotation.x = 1.4;
@@ -102,9 +104,9 @@ const MODELS = {
     const L = bake([[ico, c, 0, -.3, 0, 0, 0, 0, .55, .85, .7], [cyl(.28, .22, 1.2, 6), d, 0, -1.2, .1], [box, d, 0, -1.85, .35, 0, 0, 0, .75, .3, 1], [cone(.1, .4, 4), '#fff3d8', -.22, -1.88, .95, PI / 2], [cone(.1, .4, 4), '#fff3d8', .22, -1.88, .95, PI / 2]]), l = legsSet(4, L, [[-1.1, 2, 1.1], [1.1, 2, 1.1], [-1.1, 2, -1.2], [1.1, 2, -1.2]]); l.forEach(m => m.castShadow = true);
     const b = grp(body, wL, wR, ...l), g = grp(b), mouth = new T.Object3D(); at(mouth, 0, 0, 1.8); head.add(mouth);
     return { g, mouth, anim(t, sp, a, st = {}) {
-      const fly = st.fly || 0, w = Math.sin(t * (fly ? 7 : 1.6)) * (fly ? .7 : .08); wL.rotation.z = lerp(.75, .1, fly) + w; wR.rotation.z = -wL.rotation.z; wL.rotation.y = lerp(.7, 0, fly); wR.rotation.y = -wL.rotation.y;
-      l.forEach((e, i) => e.rotation.x = Math.sin(t * 6 + (i % 3 ? PI : 0)) * .45 * sp * (1 - fly) + fly * .8); tail.forEach((m, i) => { m.rotation.y = Math.sin(t * 1.5 - i * .6) * .18; m.rotation.x = -.09 + fly * .06; });
-      const br = st.breath || 0; neck.forEach((m, i) => { m.rotation.x = [.55, .25, -.05, -.1][i] + br * .22 + Math.sin(t * 1.4 + i) * .04 + (a >= 0 ? Math.sin(a * PI) * .28 : 0); m.rotation.y = Math.sin(t * .9 + i) * .05; }); head.rotation.x = -.55 - br * .3; jaw.rotation.x = br * .5 + (a >= 0 ? Math.sin(a * PI) * .6 : .05);
+      const fly = st.fly || 0, w = Math.sin(t * (fly ? 7 : 1.6)) * (fly ? .7 : .08); const r = (st.rest || 0) * (1 - fly), ph = st.ph ?? t * 6; b.position.y = st.pet ? -1.15 * r + Math.sin(ph * 2) * .05 * sp * (1 - fly) : 0; wL.rotation.z = lerp(st.pet ? .02 : .75, .1, fly) + w; wR.rotation.z = -wL.rotation.z; wL.rotation.y = lerp(st.pet ? 1.32 : .7, 0, fly); wR.rotation.y = -wL.rotation.y;
+      l.forEach((e, i) => e.rotation.x = Math.sin(ph + (i % 3 ? PI : 0)) * .45 * Math.min(1, sp) * (1 - fly) + fly * .8); tail.forEach((m, i) => { m.rotation.y = Math.sin(t * 1.5 - i * .6) * .18; m.rotation.x = -.09 + fly * .06; });
+      const br = st.breath || 0; neck.forEach((m, i) => { m.rotation.x = [.55, .25, -.05, -.1][i] + r * [.5, .1, -.25, -.2][i] + br * .22 + Math.sin(t * 1.4 + i) * .04 + (a >= 0 ? Math.sin(a * PI) * .28 : 0); m.rotation.y = Math.sin(t * .9 + i) * .05 + (st.look || 0) * .28; }); head.rotation.x = -.55 - br * .3; jaw.rotation.x = br * .5 + (a >= 0 ? Math.sin(a * PI) * .6 : .05);
     } };
   },
   serpent() {

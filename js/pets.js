@@ -46,24 +46,37 @@ function stepPet(p, dt) {
     else {
       if (!s.stay && H.deck && !dragon && Math.abs(p.y - H.y) > 1) { p.x = H.x; p.z = H.z; p.y = H.y; }
       if (!s.stay && (D > 42 || (H.ride && D > 25))) { p.x = H.x - Math.sin(H.yaw) * 2.5; p.z = H.z - Math.cos(H.yaw) * 2.5; p.y = Math.max(surfaceAt(p.x, p.z, H.y + 2), -.3); }
-      if (f) { tx = f.x; tz = f.z; stop = f.d.r + (dragon ? 7 + size * 5 : 1.25); } else if (s.stay) [tx, tz] = s.stay; else { // walk beside you, and never stand between you and the camera
-        const [fx, fz] = fwd(), front = Math.atan2(fx, fz), r = 2 + size * (dragon ? 7 : .3), a = front + p.side * (dragon ? 1.75 - size : 1.6), at0 = Math.atan2(p.x - H.x, p.z - H.z), inWay = D < cam.dist + 4 && Math.abs(angDiff(at0, front + PI)) < .55 + size * (dragon ? 1.1 : .1);
-        if (D > r + 3 || inWay || D < r * .5) p.go = 1; if (p.go) { tx = H.x + Math.sin(a) * r; tz = H.z + Math.cos(a) * r; if (dist2(tx, tz, p.x, p.z) < .7) p.go = 0; } else { tx = p.x; tz = p.z; } stop = .5;
+      // It goes to a place beside YOU, by the way you last walked. Turning the camera never moves it.
+      const R = dragon ? .5 + size * 3 : .55, beside = dragon ? 1.9 + size * 6 : 1.7, ahead = dragon ? -.4 : .9, c = Math.cos(lead.yaw), n = Math.sin(lead.yaw); let pace = 0;
+      if (f) { tx = f.x; tz = f.z; stop = f.d.r + (dragon ? 7 + size * 5 : 1.25); pace = 9; p.go = 0; } else if (s.stay) { [tx, tz] = s.stay; stop = .6; pace = 5; } else {
+        tx = H.x - c * p.side * beside + n * ahead; tz = H.z + n * p.side * beside + c * ahead; stop = .45; pace = lead.v; const e = dist2(tx, tz, p.x, p.z);
+        // Only a big dragon that hides you for a while steps out of the way, once.
+        const [fx, fz] = fwd(), block = dragon && size > .3 && lead.v < 1 && D < cam.dist + 2 && Math.abs(angDiff(Math.atan2(p.x - H.x, p.z - H.z), Math.atan2(-fx, -fz))) < .5; p.block = block ? (p.block || 0) + dt : 0; if (p.block > 1.6) { const a = Math.atan2(-fx, -fz) + (angDiff(Math.atan2(p.x - H.x, p.z - H.z), Math.atan2(-fx, -fz)) >= 0 ? 1.25 : -1.25); p.spot = [H.x + Math.sin(a) * beside, H.z + Math.cos(a) * beside]; p.block = 0; }
+        if (lead.v > 1 || D > beside + 3) p.spot = null; if (p.spot) [tx, tz] = p.spot; else if (lead.v > 1 ? e > 1 : D > beside + 1.8 || D < R + .5) p.go = 1; if (p.go && dist2(tx, tz, p.x, p.z) < stop + .1 && lead.v < 1) p.go = 0; if (!p.go && !p.spot) { tx = p.x; tz = p.z; }
       }
-      const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz); if (d > stop) { want = Math.atan2(dx, dz); v = f ? 8 : clamp(d * 2.1, 1.2, 12.5); } else if (f) p.yaw += angDiff(Math.atan2(dx, dz), p.yaw) * Math.min(1, dt * 8);
-      if (want !== null) { p.yaw += angDiff(want, p.yaw) * Math.min(1, dt * 9); const step = Math.min(v * dt, d); p.x += Math.sin(want) * step; p.z += Math.cos(want) * step; } const up = sea || p.fly > .5 && groundAt(p.x, p.z) < .3; if (!up) pushOut(p, dragon ? .4 + size : .4);
-      const floor = Math.max(surfaceAt(p.x, p.z, p.y + 1.2), dragon ? 0 : -.35), high = dragon && (sea || groundAt(p.x, p.z) < .1); p.fly = lerp(p.fly, high ? 1 : 0, Math.min(1, dt * 3)); p.y = lerp(p.y, floor + (high ? 3.2 + Math.sin(p.t * 1.7) * .3 : 0), Math.min(1, dt * (high ? 3 : 14))); p.sp = lerp(p.sp, clamp(v / 7, 0, 1.1), Math.min(1, dt * 8));
+      let dx = tx - p.x, dz = tz - p.z; const d = Math.hypot(dx, dz), up = sea || p.fly > .5 && groundAt(p.x, p.z) < .3;
+      if (d > stop) { // turn towards it, and only ever walk the way it is facing
+        const hx = p.x - H.x, hz = p.z - H.z, near = R + .75; if (!f && !up && D < near + 1 && dx * hx + dz * hz < 0) { const side = dx * hz - dz * hx > 0 ? 1 : -1, k = clamp((near + 1 - D) / 1.2, 0, 1) * d; dx += (hz * side / (D || 1) + hx / (D || 1) * .4) * k * 1.4; dz += (-hx * side / (D || 1) + hz / (D || 1) * .4) * k * 1.4; }
+        want = Math.atan2(dx, dz); if (!f && lead.v > 1) want = lead.yaw + angDiff(want, lead.yaw) * clamp(d - .5, 0, 1); const top = Math.max(f ? 9.5 : 12, lead.v * 1.3), off = Math.abs(angDiff(want, p.yaw)); v = Math.min(top, (f || lead.v > 1 ? pace * (f ? 1 : .85) : 0) + (d - stop * .5) * 1.7 + .5); if (f) v = Math.min(9, (d - stop) * 5 + 1); v *= clamp(1.25 - off * .8, d < 2 ? .08 : .25, 1);
+      } else if (f) want = Math.atan2(f.x - p.x, f.z - p.z);
+      if (want !== null) p.yaw += clamp(angDiff(want, p.yaw) * (dragon ? 5 : 8), -(dragon ? 3.4 : 6.5), dragon ? 3.4 : 6.5) * dt; p.v = (p.v || 0) + clamp(v - (p.v || 0), -26 * dt, (dragon ? 13 : 17) * dt); const go = Math.min(p.v * dt, d + .05); p.x += Math.sin(p.yaw) * go; p.z += Math.cos(p.yaw) * go;
+      if (!up) { pushOut(p, dragon ? .4 + size : .4); if (!H.ride && Math.abs(p.y - H.y) < 2) { const hx = p.x - H.x, hz = p.z - H.z, m = R + .3, k = Math.hypot(hx, hz) || .01; if (k < m) { p.x += hx / k * (m - k) * Math.min(1, dt * 7); p.z += hz / k * (m - k) * Math.min(1, dt * 7); } } const o = pets[dragon ? 'wolf' : 'dragon']; if (o && Math.abs(o.y - p.y) < 2) { const hx = p.x - o.x, hz = p.z - o.z, m = dragon ? R + .3 : .8 + dragonSize() * 3, k = Math.hypot(hx, hz) || .01; if (k < m) { p.x += hx / k * (m - k) * Math.min(1, dt * 4); p.z += hz / k * (m - k) * Math.min(1, dt * 4); } } }
+      const floor = Math.max(surfaceAt(p.x, p.z, p.y + 1.2), dragon ? 0 : -.35), high = dragon && (sea || groundAt(p.x, p.z) < .1); p.fly = lerp(p.fly, high ? 1 : 0, Math.min(1, dt * 3)); p.y = lerp(p.y, floor + (high ? 3.2 + Math.sin(p.t * 1.7) * .3 : 0), Math.min(1, dt * (high ? 3 : 14))); p.sp = lerp(p.sp, clamp(p.v / (dragon ? 7 : 8), 0, 1.1), Math.min(1, dt * 9));
+      const l = .7 * (dragon ? size * 3 : 1), slope = high ? 0 : clamp(Math.atan2(groundAt(p.x - Math.sin(p.yaw) * l, p.z - Math.cos(p.yaw) * l) - groundAt(p.x + Math.sin(p.yaw) * l, p.z + Math.cos(p.yaw) * l), 2 * l), -.6, .6); p.tilt = lerp(p.tilt || 0, floor > groundAt(p.x, p.z) + .1 ? 0 : slope, Math.min(1, dt * 7));
+      p.idle = p.v < .3 && !f && !high && lead.v < 1 ? (p.idle || 0) + dt : 0; p.turnTo = lerp(p.turnTo || 0, p.v < 1 && D < 12 ? clamp(angDiff(Math.atan2(H.x - p.x, H.z - p.z), p.yaw), -1.1, 1.1) : 0, Math.min(1, dt * 4));
       if (p.atk >= 0) { p.atk += dt / .5; if (p.atk > .5 && !p.hit) { p.hit = 1; if (f && d < stop + 1.6) petHit(p, f, size); } if (p.atk >= 1) p.atk = -1; } else if (f && d < stop + .7 && p.cd <= 0) { p.atk = 0; p.hit = 0; p.cd = dragon ? 1.5 : 1; }
       p.breath = p.atk >= 0 && dragon ? 1 : Math.max(0, (p.breath || 0) - dt * 3);
     }
   }
-  g.position.set(p.x, p.y, p.z); g.rotation.set(dragon && H.ride ? H.tilt || 0 : 0, p.yaw, dragon && H.ride ? H.bank || 0 : 0, 'YXZ'); g.scale.setScalar(size); p.M.anim(p.t, p.sp, dragon ? -1 : p.atk, { fly: p.fly, breath: p.breath || 0 });
+  const riding = dragon && H.ride; if (riding || p.y === undefined || H.boat && !dragon) { p.idle = 0; p.tilt = 0; p.turnTo = 0; p.v = 0; } p.rest = lerp(p.rest || 0, (p.idle || 0) > 4 ? 1 : 0, Math.min(1, dt * ((p.idle || 0) > 4 ? 2.5 : 7))); p.ph = (p.ph || 0) + (riding ? H.rv : p.v || 0) * dt * (dragon ? 1.9 / size : 3.6);
+  g.position.set(p.x, p.y, p.z); g.rotation.set(riding ? H.tilt || 0 : p.tilt || 0, p.yaw, dragon && H.ride ? H.bank || 0 : 0, 'YXZ'); g.scale.setScalar(size); p.M.anim(p.t, p.sp, dragon ? -1 : p.atk, { fly: p.fly, breath: p.breath || 0, ph: p.ph, rest: p.rest, look: p.turnTo || 0, happy: (p.idle || 0) > 0 && dist2(p.x, p.z, H.x, H.z) < 4 ? 1 : 0, pet: 1 });
 }
 function petHit(p, f, size) {
   if (p.who === 'wolf') { hurtFoe(f, COATS[S.pets.wolf.kind][1], 0, 0, '#ffffff'); return; }
   const m = p.M.mouth.getWorldPosition(new T.Vector3()), dx = f.x - m.x, dy = f.y + (f.fy || 0) + f.h * .45 - m.y, dz = f.z - m.z, L = Math.hypot(dx, dy, dz) || 1, v = 24; shoot({ x: m.x, y: m.y, z: m.z, vx: dx / L * v, vy: dy / L * v, vz: dz / L * v, c: '#ff9a3a', dmg: [0, 7, 16, 32][age()], fire: 1, life: 1.4, s: .14 + size * .5, blast: age() === 3 ? 2 : 0 }); SFX.fire();
 }
-function stepPets(dt) { stepEgg(dt); for (const k in pets) stepPet(pets[k], dt); }
+const lead = { x: 0, z: 0, yaw: 0, v: 0 }; // where you are heading, and how fast
+function stepPets(dt) { stepEgg(dt); if (dt > 0) { const dx = H.x - lead.x, dz = H.z - lead.z, v = Math.min(40, Math.hypot(dx, dz) / dt); if (v < 39) { lead.v = lerp(lead.v, v, Math.min(1, dt * 8)); if (v > 1.5) lead.yaw += angDiff(Math.atan2(dx, dz), lead.yaw) * Math.min(1, dt * 4); } lead.x = H.x; lead.z = H.z; } for (const k in pets) stepPet(pets[k], dt); }
 
 // ---------- riding ----------
 const above = () => H.y - Math.max(groundAt(H.x, H.z), 0);
