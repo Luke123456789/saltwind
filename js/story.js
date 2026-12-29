@@ -97,7 +97,7 @@ function stepNerith(f, dt) {
     f.cd -= dt; if (f.cd < 0 && live) {
       f.turn = (f.turn || 0) + 1; f.up = .8; const k = f.turn % 4; f.cd = 2.5 - f.phase * .35;
       if (k === 0) { const a = Math.random() * 6.28; puff(f.x, f.y + 1.5, f.z, '#c9a4ff', 26, 4, 4, 1.4, .8); f.x = ARENA.x + Math.sin(a) * 13; f.z = ARENA.z + Math.cos(a) * 13; puff(f.x, 10.5, f.z, '#c9a4ff', 26, 4, 4, 1.4, .8); f.cd = .9; tone(700, .4, 'sine', .15, 1200); }
-      else if (k === 2) { const n = 2 + f.phase * 2; for (let i = 0; i < n; i++) { const a = i * 2.4, r = i ? 3 + i * 1.3 : 0; tides.push({ x: H.x + Math.sin(a) * r, z: H.z + Math.cos(a) * r, t: 1.25 + i * .16, dmg: f.d.dmg * 1.2 }); ringFx(H.x + Math.sin(a) * r, groundAt(H.x, H.z) + .15, H.z + Math.cos(a) * r, 3.2, '#ff8fd0', 1.25 + i * .16); } tone(180, 1.1, 'triangle', .15, 420); }
+      else if (k === 2) { const n = 2 + f.phase * 2; for (let i = 0; i < n; i++) { const a = i * 2.4, r = i ? 3 + i * 1.3 : 0; tides.push({ x: H.x + Math.sin(a) * r, z: H.z + Math.cos(a) * r, t: 1.25 + i * .16, dmg: f.d.dmg * 1.2 }); ringFx(H.x + Math.sin(a) * r, groundAt(H.x, H.z) + .15, H.z + Math.cos(a) * r, 3.2, '#ff8fd0', 1.25 + i * .16); netMark(H.x + Math.sin(a) * r, H.z + Math.cos(a) * r, groundAt(H.x, H.z), 1.25 + i * .16, ['#ff8fd0', '#d9b8ff'], f.d.dmg * 1.2); } tone(180, 1.1, 'triangle', .15, 420); }
       else { const n = 3 + f.phase * 2, a0 = Math.atan2(H.x - f.x, H.z - f.z), y = f.y + 2.4; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .22, v = 12; shoot({ x: f.x + Math.sin(a), y, z: f.z + Math.cos(a), vx: Math.sin(a) * v, vz: Math.cos(a) * v, vy: (H.y + 1 - y) / Math.max(.4, D / v), c: '#d9b8ff', dmg: f.d.dmg, foe: 1, s: .34, life: 3.5 }); } SFX.fire(); }
     }
   }

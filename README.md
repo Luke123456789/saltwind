@@ -24,6 +24,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/plunder.js` | Below deck: rooms in the pirate ships, guards, stealing, and how your boats look |
 | `js/caves.js` | The three caves: maps, traps, puzzles, torches and their bosses |
 | `js/crew.js` | People who join you or work for you: fighting, sailing and working on your island |
+| `js/friends.js` | Playing together with a code (uses [PeerJS](https://peerjs.com), MIT licence, in `js/lib`) |
 | `js/touch.js` | Playing on phones and tablets: the stick, the buttons and tapping |
 | `js/ui.js` | Menus, the title screen and starting the game |
 

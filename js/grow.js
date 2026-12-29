@@ -20,7 +20,7 @@ function grow(f) { const part = f.hp / f.d.hp; f.d = toughen(f.type); f.hp = Mat
 
 // ---------- new moves ----------
 const angTo = f => Math.atan2(H.x - f.x, H.z - f.z), floorY = f => f.d.sea ? 0 : f.deck ? f.y : null;
-function mark(f, x, z, wait, c) { const y = floorY(f) ?? groundAt(x, z); tides.push({ x, z, y, t: wait, c, dmg: f.d.dmg * .9 }); ringFx(x, y + .15, z, 3.1, c[0], wait); }
+function mark(f, x, z, wait, c) { const y = floorY(f) ?? groundAt(x, z); tides.push({ x, z, y, t: wait, c, dmg: f.d.dmg * .9 }); ringFx(x, y + .15, z, 3.1, c[0], wait); netMark(x, z, y, wait, c, f.d.dmg * .9); }
 const spots = (n, c) => f => { mark(f, H.x, H.z, 1.3, c); for (let i = 1; i < n; i++) { const a = i / (n - 1) * 6.28 + f.t, r = 5 + i % 2 * 2.5; mark(f, H.x + Math.sin(a) * r, H.z + Math.cos(a) * r, 1.3 + i * .12, c); } tone(180, 1.1, 'triangle', .15, 420); };
 const line = c => f => { const a = angTo(f); for (let i = 1; i < 8; i++) mark(f, f.x + Math.sin(a) * (2 + i * 3.4), f.z + Math.cos(a) * (2 + i * 3.4), .8 + i * .16, c); tone(160, 1.2, 'triangle', .15, 380); };
 const fan = (n, arc, c, v = 12, s = .36) => f => { const a0 = angTo(f), y = (floorY(f) ?? f.y) + 1.7, D = dist2(H.x, H.z, f.x, f.z); for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * arc / (n - 1 || 1); shoot({ x: f.x + Math.sin(a) * f.d.r, y, z: f.z + Math.cos(a) * f.d.r, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vy: (H.y + 1 - y) / Math.max(.4, D / v), c, dmg: f.d.dmg * .7, foe: 1, s, life: 2.6 }); } SFX.fire(); };
