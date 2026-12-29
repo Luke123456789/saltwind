@@ -26,6 +26,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/crew.js` | People who join you or work for you: fighting, sailing and working on your island |
 | `js/friends.js` | Playing together with a code (uses [PeerJS](https://peerjs.com), MIT licence, in `js/lib`) |
 | `js/halls.js` | Big buildings with insides: tent, barn, watchtower, big house, shop and castle |
+| `js/realms.js` | The old portal, Shadow Realm, Dragon Realm, sky islands and sky creatures |
 | `js/touch.js` | Playing on phones and tablets: the stick, the buttons and tapping |
 | `js/ui.js` | Menus, the title screen and starting the game |
 

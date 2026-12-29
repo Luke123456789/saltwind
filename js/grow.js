@@ -12,7 +12,7 @@ const heroRank = () => { const s = heroMight()[0] + joined() * .6; return s >= 7
 // Level with you to begin with, then a little ahead for every land that joins (up to a quarter).
 function toughen(t) {
   const b = FOES[t], g = GROW[t], k = diff(), base = t === 'nerith' ? k[3] : b.hp * k[4]; if (!g) return { ...b, hp: Math.round(base), pow: 1, rank: 0 };
-  const [a, d] = heroMight(), n = joined(), pow = Math.max(1, (d / g[1]) ** .9) * (1 + .03 * n); return { ...b, hp: Math.round(base * Math.max(1, a / g[0]) * (1 + .05 * n)), dmg: b.dmg * pow, pow, rank: heroRank() };
+  const [a, d] = heroMight(), n = joined(), pow = Math.max(1, (d / g[1]) ** .9) * (1 + .03 * n); return { ...b, hp: Math.round(base * Math.max(1, a / g[0]) * (1 + .05 * n)), dmg: b.dmg * pow, pow, rank: Math.max(b.minRank || 0, heroRank()) };
 }
 const foePow = t => toughen(t).pow, lootMul = r => 1 + .5 * (r || 0);
 function setDiff(k) { if (!Object.hasOwn(DIFFS, k)) return; S.diff = k; for (const f of foes) grow(f); }

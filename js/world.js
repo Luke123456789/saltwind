@@ -194,6 +194,7 @@ const SKY = [ // hour, top, horizon, sun colour, sun power, ambient
   [15, '#2b80c6', '#b9dfe4', '#fff0cf', 2.5, 1.35], [18.2, '#4d6db0', '#ffa36b', '#ffb070', 1.7, 1.05], [20, '#182a55', '#4a5583', '#8fb2ff', .75, .78], [24, '#0d1b3d', '#24406b', '#8fb2ff', .75, .75],
 ].map(([h, a, b, c, p, q]) => [h, new T.Color(a), new T.Color(b), new T.Color(c), p, q]);
 let nightness = 0;
+let skyLift = 0; // how high you are, when you are on the sky islands
 function setSky(hour, px, pz) {
   let i = 0; while (SKY[i + 1][0] < hour) i++; const A = SKY[i], B = SKY[i + 1], t = clamp((hour - A[0]) / (B[0] - A[0]), 0, 1);
   skyU.top.value.lerpColors(A[1], B[1], t); scene.fog.color.lerpColors(A[2], B[2], t); sun.color.lerpColors(A[3], B[3], t); sun.intensity = lerp(A[4], B[4], t); hemi.intensity = lerp(A[5], B[5], t);
@@ -202,7 +203,7 @@ function setSky(hour, px, pz) {
   seaU.sunC.value.copy(sun.color).multiplyScalar(1 - nightness * .8); seaU.light.value = clamp(sun.intensity / 2.5, .28, 1);
   const L = day ? d : _p.set(-d.x, Math.max(.45, -d.y), -d.z).normalize(), ly = Math.max(L.y, .3);
   // Snap the shadow camera so that edges do not shimmer.
-  const sx = Math.round(px / 2) * 2, sz = Math.round(pz / 2) * 2, sy = Math.max(0, groundAt(sx, sz));
+  const sx = Math.round(px / 2) * 2, sz = Math.round(pz / 2) * 2, sy = skyLift || Math.max(0, groundAt(sx, sz));
   sun.target.position.set(sx, sy, sz); sun.position.set(sx + L.x * 120, sy + ly * 120, sz + L.z * 120);
   cloudMat.color.setScalar(lerp(1, .45, nightness)); cloudMat.emissiveIntensity = lerp(.6, .12, nightness);
 }
