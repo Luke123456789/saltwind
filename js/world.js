@@ -1,4 +1,4 @@
-// The Saltwind Isles: terrain, sea, sky and things that grow.
+// Saltwind: The Forgotten Land: terrain, sea, sky and things that grow.
 const T = THREE;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;

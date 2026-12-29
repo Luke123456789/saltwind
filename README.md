@@ -1,4 +1,4 @@
-# The Saltwind Isles
+# Saltwind: The Forgotten Land
 
 A single-player, open-world 3D fantasy game for computers, phones and tablets.
 
