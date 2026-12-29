@@ -76,7 +76,7 @@ function petHit(p, f, size) {
   const m = p.M.mouth.getWorldPosition(new T.Vector3()), dx = f.x - m.x, dy = f.y + (f.fy || 0) + f.h * .45 - m.y, dz = f.z - m.z, L = Math.hypot(dx, dy, dz) || 1, v = 24; shoot({ x: m.x, y: m.y, z: m.z, vx: dx / L * v, vy: dy / L * v, vz: dz / L * v, c: '#ff9a3a', dmg: [0, 7, 16, 32][age()], fire: 1, life: 1.4, s: .14 + size * .5, blast: age() === 3 ? 2 : 0 }); SFX.fire();
 }
 const lead = { x: 0, z: 0, yaw: 0, v: 0 }; // where you are heading, and how fast
-function stepPets(dt) { stepEgg(dt); if (dt > 0) { const dx = H.x - lead.x, dz = H.z - lead.z, v = Math.min(40, Math.hypot(dx, dz) / dt); if (v < 39) { lead.v = lerp(lead.v, v, Math.min(1, dt * 8)); if (v > 1.5) lead.yaw += angDiff(Math.atan2(dx, dz), lead.yaw) * Math.min(1, dt * 4); } lead.x = H.x; lead.z = H.z; } for (const k in pets) stepPet(pets[k], dt); }
+function stepPets(dt) { stepEgg(dt); if (dt > 0) { const dx = H.x - lead.x, dz = H.z - lead.z, v = Math.min(40, Math.hypot(dx, dz) / dt); if (v < 39) { lead.v = lerp(lead.v, v, Math.min(1, dt * 8)); if (v > 1.5) lead.yaw += angDiff(Math.atan2(dx, dz), lead.yaw) * Math.min(1, dt * 4); } lead.x = H.x; lead.z = H.z; } for (const k in pets) if (pets[k].M.g.visible) stepPet(pets[k], dt); }
 
 // ---------- riding ----------
 const above = () => H.y - Math.max(groundAt(H.x, H.z), 0);

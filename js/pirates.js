@@ -35,8 +35,8 @@ function resetShip(s) { if (s.foes) for (const f of s.foes) if (!f.dead) dropFoe
 function resetPirates() { closeHold(); H.deck = null; SHIPS.forEach(resetShip); SHIPS.forEach(s => s.B.g.visible = s.state !== 'gone'); }
 const inShip = (s, x, z, w = 0) => { const dx = x - s.x, dz = z - s.z, c = Math.cos(s.ry), n = Math.sin(s.ry); return Math.abs(dx * c - dz * n) < 2.6 * WIDE + w && Math.abs(dx * n + dz * c) < 8.6 * WIDE + w; };
 const onShip = (s, a, b) => [s.x + a * Math.cos(s.ry) + b * Math.sin(s.ry), s.z - a * Math.sin(s.ry) + b * Math.cos(s.ry)];
-const footing = (f, x, z) => { if (!f.deck) return groundAt(x, z); if (f.deck.hold) return HOLD.y; const s = f.deck, dx = x - s.x, dz = z - s.z, c = Math.cos(s.ry), n = Math.sin(s.ry); return Math.abs(dx * c - dz * n) < 1.8 * WIDE && Math.abs(dx * n + dz * c) < 5.4 * WIDE ? DECK_Y : -9; };
-function keepOnDeck(f) { if (f.deck.hold) return holdClamp(f); const s = f.deck, dx = f.x - s.x, dz = f.z - s.z, c = Math.cos(s.ry), n = Math.sin(s.ry); [f.x, f.z] = onShip(s, clamp(dx * c - dz * n, -1.75 * WIDE, 1.75 * WIDE), clamp(dx * n + dz * c, -5.3 * WIDE, 5.3 * WIDE)); }
+const footing = (f, x, z) => { if (!f.deck) return groundAt(x, z); if (f.deck.hold) return f.deck.y; const s = f.deck, dx = x - s.x, dz = z - s.z, c = Math.cos(s.ry), n = Math.sin(s.ry); return Math.abs(dx * c - dz * n) < 1.8 * WIDE && Math.abs(dx * n + dz * c) < 5.4 * WIDE ? DECK_Y : -9; };
+function keepOnDeck(f) { if (f.deck.hold) return f.deck.clamp(f); const s = f.deck, dx = f.x - s.x, dz = f.z - s.z, c = Math.cos(s.ry), n = Math.sin(s.ry); [f.x, f.z] = onShip(s, clamp(dx * c - dz * n, -1.75 * WIDE, 1.75 * WIDE), clamp(dx * n + dz * c, -5.3 * WIDE, 5.3 * WIDE)); }
 
 // ---------- cannons ----------
 function fireBall(x, y, z, tx, ty, tz, o) { const d = Math.max(3, Math.hypot(tx - x, tz - z)), v = 30, t = d / v; shoot({ x, y, z, vx: (tx - x) / d * v, vz: (tz - z) / d * v, vy: (ty - y) / t + 6 * t, grav: 12, c: '#2b2b33', s: .3, life: 4, ball: 1, ...o }); puff(x, y, z, ['#e9e6df', '#b8b4ac'], 10, 2, 1.5, 1.4, .8, -.4); SFX.boom(); }

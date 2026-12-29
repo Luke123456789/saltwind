@@ -22,6 +22,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/grow.js` | Bosses, pirates and ghosts that get stronger as you do, and their new moves |
 | `js/physics.js` | Things that fall, roll, float, smash and explode, and how boats ride the waves |
 | `js/plunder.js` | Below deck: rooms in the pirate ships, guards, stealing, and how your boats look |
+| `js/caves.js` | The three caves: maps, traps, puzzles, torches and their bosses |
 | `js/touch.js` | Playing on phones and tablets: the stick, the buttons and tapping |
 | `js/ui.js` | Menus, the title screen and starting the game |
 
