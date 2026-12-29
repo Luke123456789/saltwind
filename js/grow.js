@@ -3,7 +3,7 @@
 const GROW = { greyjaw: [1, 1], pirate: [1.5, 1.4], ghost: [1.7, 1.5], captain: [1.8, 1.5], serpent: [1.8, 1.4], jarl: [1.9, 1.6], mother: [1.9, 1.6], colossus: [3, 2.2], dragon: [4.4, 2.8], shade: [4.4, 3], nerith: [5, 3] };
 // The best gear you OWN counts, so taking your sword off does not make a boss weaker.
 function heroMight() {
-  let hit = 0, cut = 0, sh = 0; for (const k in WEAPONS) if (S.own[k]) { const w = WEAPONS[k]; hit = Math.max(hit, w.dmg * (w.n ? 2.2 : 1) * Math.min(1, .5 / (w.time || .5)) * (1 + .2 * (S.up[k] || 0))); }
+  let hit = 0, cut = 0, sh = 0; for (const k in WEAPONS) if (S.own[k]) { const w = WEAPONS[k]; hit = Math.max(hit, w.dmg * (w.n ? 2.2 : 1) * Math.min(1.4, .5 / (w.time || .5)) * (1 + .2 * (S.up[k] || 0))); }
   for (const k in ARMOURS) if (S.own['a_' + k]) cut = Math.max(cut, ARMOURS[k].cut + .04 * (S.up['a_' + k] || 0)); for (const k in SHIELDS) if (S.own['s_' + k]) sh = Math.max(sh, SHIELDS[k].cut);
   return [Math.max(1, hit / 12) * (1 + .03 * S.spells.length + (S.pets.wolf ? .1 : 0) + (S.pets.dragon ? .15 : 0)), maxHp() / 100 / (1 - Math.min(.8, cut + sh * .6))];
 }

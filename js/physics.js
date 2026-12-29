@@ -23,6 +23,7 @@ function moveBody(b, h) {
   }
   if (deep > .01) b.p.y += Math.min(deep - .01, .25) * .5; if (hits) { b.w.multiplyScalar(1 - (b.round ? .3 : .9) * h); b.v.multiplyScalar(1 - .15 * h); }
   eachSolid(b.p.x, b.p.z, c => { const dx = b.p.x - c.x, dz = b.p.z - c.z, d = Math.hypot(dx, dz) || .01, m = c.r + b.mid; if (d >= m || b.p.y > groundAt(c.x, c.z) + 3.5) return; const x = dx / d, z = dz / d, v = b.v.x * x + b.v.z * z; b.p.x += x * (m - d) * .5; b.p.z += z * (m - d) * .5; if (v < 0) { bang = Math.max(bang, -v); b.v.x -= x * v * 1.25; b.v.z -= z * v * 1.25; } });
+  if (b.deck && b.deck.hold) { const { x, z } = b.p; holdClamp(b.p, b.mid); if (Math.abs(b.p.x - x) > .001) b.v.x *= -.3; if (Math.abs(b.p.z - z) > .001) b.v.z *= -.3; }
   const sp = b.v.length(); if (sp > 26) b.v.multiplyScalar(26 / sp); const ws = b.w.length(); if (ws > 16) b.w.multiplyScalar(16 / ws); b.p.addScaledVector(b.v, h); const a = b.w.length(); if (a > .001) { _dq.setFromAxisAngle(_w.copy(b.w).multiplyScalar(1 / a), a * h); b.q.premultiply(_dq).normalize(); }
   if (hits && b.v.lengthSq() + b.w.lengthSq() * b.R * b.R < .12) { b.still += h; if (b.still > .5) { b.asleep = true; b.v.set(0, 0, 0); b.w.set(0, 0, 0); } } else b.still = 0;
   if (bang > 2.5 && b.t > .2 && dist2(b.p.x, b.p.z, H.x, H.z) < 30 && !(b.snd > 0)) { b.snd = .15; b.m > 200 ? tone(70, .2, 'sine', Math.min(.3, bang * .04), 40) : hiss(.06, 900, Math.min(.2, bang * .025)); }
@@ -49,7 +50,7 @@ const hoop = (y, r) => [torus(r, .03, 10), '#4a4a52', 0, y, 0, PI / 2], KINDS = 
   pot: { m: 7, hp: 4, snap: 5, float: 1.5, pts: drum(.24, .3, 6), y: .3, parts: [[ico1, '#c4744a', 0, -.04, 0, 0, 0, 0, .27, .27, .27], [cyl(.13, .17, .16, 8), '#c4744a', 0, .2, 0], [cyl(.19, .17, .07, 8), '#a85c38', 0, .28, 0]] },
   boulder: { m: 700, hp: 1e9, snap: 1e9, float: .3, round: .82, pts: ball(.85), y: .8, parts: [[ico1, '#8f8c84', 0, 0, 0, .3, .5, 0, .9, .86, .9], [ico, '#a3a097', .2, .3, .1, 1, 0, 0, .62], [ico, '#7f7c75', -.25, -.2, .2, 0, 1, 0, .68]] },
 };
-let bodyId = 0; const kindGeo = {};
+let bodyId = 0; const inHold = z => z > 900 && HOLD.state !== 'gone' ? HOLD : null; const kindGeo = {};
 function makeProp(kind, x, z, y, ry = 0) { const K = KINDS[kind], g = new T.Group(), m = kindGeo[kind] ? new T.Mesh(kindGeo[kind], litMat) : mesh(K.parts); kindGeo[kind] = m.geometry; m.castShadow = m.receiveShadow = true; g.add(m); g.position.set(x, y + K.y, z); g.rotation.y = ry; return addBody({ kind, id: ++bodyId, g, m: K.m, hp: K.hp, float: K.float, round: K.round, pts: K.pts, hurts: kind !== 'pot', mid: kind === 'pot' ? .27 : kind === 'boulder' ? .85 : .46 }); }
 const PROPS = []; {
   const r = rng(4242), clear = (x, z, gap) => { if (groundAt(x, z) < 1.1 || LAVA.some(l => dist2(l.x, l.z, x, z) < l.r + 2) || nodes.some(n => dist2(n.x, n.z, x, z) < 1.7) || PROPS.some(p => dist2(p.x, p.z, x, z) < gap) || [...PEOPLE, ...CHESTS, ...SHRINES, ...CLUES].some(p => dist2(p.x, p.z, x, z) < 2.6) || Math.abs(x) < 2 && z > 20 && z < 50) return false; let ok = true; eachSolid(x, z, c => { if (dist2(c.x, c.z, x, z) < c.r + .9) ok = false; }); return ok; };
@@ -59,13 +60,13 @@ const PROPS = []; {
   for (const l of LANDS) { if (l.own || l.islet) continue; for (let k = 0, t = 0; k < 5 && t < 300; t++) { const a = r() * 6.28, d = Math.sqrt(r()) * l.r * .8, x = l.x + Math.sin(a) * d, z = l.z + Math.cos(a) * d; if (CAMPS.some(c => dist2(c[0], c[1], x, z) < c[2] + 12) || groundAt(x, z) < 2) continue; near(['powder', 'powder', 'crate', 'barrel'], x, z, 1, 6); k++; }
     for (let k = 0, t = 0; k < 6 && t < 900; t++) { const a = r() * 6.28, d = Math.sqrt(r()) * l.r * .85, x = l.x + Math.sin(a) * d, z = l.z + Math.cos(a) * d, s = slopeAt(x, z); if (s < .2 || s > .6 || groundAt(x, z) < 3 || CAMPS.some(c => dist2(c[0], c[1], x, z) < c[2] + 14) || !clear(x, z, 9)) continue; PROPS.push({ kind: 'boulder', x, z, ry: r() * 6, wait: 0 }); k++; } }
 }
-function deckProps(s) { for (const [kind, a, b] of [['powder', 1.2, -1.6], ['crate', -1.2, -2.4], ['barrel', 1.2, 4.6]]) { const [x, z] = onShip(s, a, b); makeProp(kind, x, z, DECK_Y, s.ry).deck = s; } }
+function deckProps(s) { for (const [kind, a, b] of [['powder', 1.9, 1.4], ['crate', -1.9, -4.4], ['barrel', 1.9, 6.4]]) { const [x, z] = onShip(s, a, b); makeProp(kind, x, z, DECK_Y, s.ry).deck = s; } }
 function smash(b) {
   if (b.gone) return; b.broke = 1; const { x, y, z } = b.p, c = b.kind === 'pot' ? '#c4744a' : '#a87848', near = dist2(x, z, H.x, H.z) < 25; dropBody(b); puff(x, y, z, [c, '#d8caa0'], 12, 3.5, 3, .8, .6); if (near) { SFX.chop(); hiss(.2, b.kind === 'pot' ? 3200 : 900, .2); }
   for (let i = 0; i < 5; i++) { const m = b.kind === 'pot' ? mesh([[ico, c, 0, 0, 0, i, i, 0, .12, .05, .12]]) : mesh([[box, i % 2 ? c : '#8a6238', 0, 0, 0, 0, 0, 0, .14, .06, .62]]); m.position.set(x, y + .1, z); m.rotation.set(i, i * 2, 0); bit(m, b.v.x * .4 + Math.random() * 4 - 2, 2 + Math.random() * 2.5, b.v.z * .4 + Math.random() * 4 - 2, b.kind === 'pot' ? corners(.1, .04, .1) : corners(.07, .03, .31), 2.6, 1); }
   if (near && Math.random() < .5) give('coin', 1 + Math.random() * 4 | 0);
 }
-function bit(m, vx, vy, vz, pts, life, own) { const b = addBody({ g: m, id: ++bodyId, m: 3, pts, life, bit: 1, own, float: 1.6 }); b.v.set(vx, vy, vz); b.w.set(Math.random() * 12 - 6, Math.random() * 8 - 4, Math.random() * 12 - 6); return b; }
+function bit(m, vx, vy, vz, pts, life, own) { const b = addBody({ g: m, id: ++bodyId, m: 3, pts, life, bit: 1, own, float: 1.6, deck: inHold(m.position.z) }); b.v.set(vx, vy, vz); b.w.set(Math.random() * 12 - 6, Math.random() * 8 - 4, Math.random() * 12 - 6); return b; }
 
 // ---------- explosions ----------
 const booms = [];
@@ -85,7 +86,7 @@ function tossed(f, dt) { const t = f.toss; if (!t) return false; t.vy -= GRAV * 
 const _box = new T.Box3(), _sz = new T.Vector3(), _ct = new T.Vector3();
 function corpse(f, kx, kz) {
   const g = f.M.g, y = f.y + (f.fy || 0); f.al.visible = false; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.updateMatrixWorld(true); _box.setFromObject(g); _box.getSize(_sz); _box.getCenter(_ct); const o = new T.Group(); g.position.copy(_ct).negate(); o.add(g); o.rotation.y = f.yaw; o.position.set(f.x + Math.sin(f.yaw) * _ct.z, y + Math.max(_ct.y, _sz.y / 2) + .05, f.z + Math.cos(f.yaw) * _ct.z);
-  const big = f.d.champ ? 1 : 0, k = Math.hypot(kx, kz) || 1, dx = kx ? kx / k : -Math.sin(f.yaw), dz = kz ? kz / k : -Math.cos(f.yaw), b = addBody({ g: o, id: ++bodyId, m: big ? 500 : 60, pts: corners(_sz.x * .36, _sz.y * .46, _sz.z * .42), life: big ? 5 : 2.8, bit: 1, float: 1.25, bounce: .1, grip: .7 }); const p = Math.min(k, 9);
+  const big = f.d.champ ? 1 : 0, k = Math.hypot(kx, kz) || 1, dx = kx ? kx / k : -Math.sin(f.yaw), dz = kz ? kz / k : -Math.cos(f.yaw), b = addBody({ g: o, id: ++bodyId, m: big ? 500 : 60, pts: corners(_sz.x * .36, _sz.y * .46, _sz.z * .42), life: big ? 5 : 2.8, bit: 1, float: 1.25, bounce: .1, grip: .7, deck: inHold(f.z) }); const p = Math.min(k, 9);
   b.v.set(dx * (big ? 1.5 : 2 + p * .55), big ? 1 : 3.4, dz * (big ? 1.5 : 2 + p * .55)); b.w.set(dz * (big ? 1.3 : 4), Math.random() * 2 - 1, -dx * (big ? 1.3 : 4)); return b;
 }
 // ---------- your sword, arrows and spells ----------
