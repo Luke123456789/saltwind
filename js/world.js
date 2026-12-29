@@ -182,6 +182,10 @@ const sky = new T.Mesh(new T.SphereGeometry(1100, 32, 20), new T.ShaderMaterial(
     }`,
 })); sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
 const cloudMat = new T.MeshLambertMaterial({ color: 0xffffff, flatShading: true, fog: false, transparent: true, opacity: .92, emissive: 0x6f8794, emissiveIntensity: .6 });
+// Grass and flowers under a building are pushed out of sight, and put back if it is taken down.
+const COVER = [];
+function mow(x, z, r, hit) { const cut = []; for (const im of COVER) { const c = im.boundingSphere; if (!c || Math.hypot(c.center.x - x, c.center.z - z) > c.radius + r) continue; const a = im.instanceMatrix.array; let n = 0; for (let i = 0; i < im.count; i++) { const q = i * 16; if (a[q + 13] > -40 && Math.abs(a[q + 12] - x) < r && Math.abs(a[q + 14] - z) < r && hit(a[q + 12], a[q + 14])) { a[q + 13] -= 90; cut.push([im, i]); n++; } } if (n) im.instanceMatrix.needsUpdate = true; } return cut; }
+function unmow(cut) { for (const [im, i] of cut || []) { im.instanceMatrix.array[i * 16 + 13] += 90; im.instanceMatrix.needsUpdate = true; } }
 const clouds = new T.InstancedMesh(ico1, cloudMat, 90); clouds.frustumCulled = false; scene.add(clouds);
 { const r = rng(5); let k = 0; for (let c = 0; c < 18; c++) { const x = (r() - .5) * 1700, z = (r() - .5) * 1700, y = 120 + r() * 60; for (let p = 0; p < 5; p++) { const s = 12 + r() * 16; _m.compose(_p.set(x + (p - 2) * 17, y + r() * 5, z + r() * 14), _q.identity(), _s.set(s * 1.4, s * .5, s)); clouds.setMatrixAt(k++, _m); } } }
 
@@ -255,7 +259,7 @@ LANDS.forEach((l, li) => {
   const tuft = bake([...[0, 1, 2].map(i => [cone(.07, .5 + i * .09, 3), cover[0], Math.cos(i * 2.1) * .13, .24, Math.sin(i * 2.1) * .13, Math.sin(i * 2) * .3, 0, Math.cos(i * 2) * .3])]);
   const flower = bake([[cyl(.02, .02, .4, 3), '#6aa444', 0, .2, 0], [ico, cover[2], 0, .43, 0, 0, 0, 0, .1, .07, .1]]);
   for (const [g, c] of [[tuft, cover[1]], [flower, cover[1] / 5 | 0]]) {
-    const want = Math.max(20, c * (l.islet ? .06 : l.own ? .4 : 1) | 0), im = new T.InstancedMesh(g, swayMat, want); im.receiveShadow = true; let k = 0;
+    const want = Math.max(20, c * (l.islet ? .06 : l.own ? .4 : 1) | 0), im = new T.InstancedMesh(g, swayMat, want); COVER.push(im); im.receiveShadow = true; let k = 0;
     for (let t = 0; k < want && t < want * 6; t++) { const a = r() * 6.283, rr = Math.sqrt(r()) * l.r, x = l.x + Math.cos(a) * rr, z = l.z + Math.sin(a) * rr, y = groundAt(x, z); if (y < 1.5 || slopeAt(x, z) > .7 || (l.id === 'green' && dist2(x, z, 0, 28) < 11) || (l.id === 'ember' && dist2(x, z, l.x, l.z) < 42)) continue; setInst(im, k++, x, y - .03, z, r() * 6.28, .8 + r() * .9); }
     im.count = k; im.computeBoundingSphere(); scene.add(im);
   }

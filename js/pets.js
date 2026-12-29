@@ -45,7 +45,7 @@ function stepPet(p, dt) {
     if (sea && !dragon) { const b = H.boat, L = { row: .7, sail: 1.7, ship: 2.6 }[b.k]; p.x = b.x + Math.sin(b.ry) * L; p.z = b.z + Math.cos(b.ry) * L; p.y = b.B.g.position.y + .2; p.yaw = b.ry; p.sp = 0; p.atk = -1; }
     else {
       if (!s.stay && H.deck && !dragon && Math.abs(p.y - H.y) > 1) { p.x = H.x; p.z = H.z; p.y = H.y; }
-      if (!s.stay && (D > 42 || (H.ride && D > 25))) { p.x = H.x - Math.sin(H.yaw) * 2.5; p.z = H.z - Math.cos(H.yaw) * 2.5; p.y = Math.max(surfaceAt(p.x, p.z, H.y + 2), -.3); }
+      if (!s.stay && (D > 42 || (H.ride && D > 25) || (H.ground && hallIn && D < 14 && Math.abs(p.y - H.y) > 2.4))) { const near1 = hallIn ? .9 : 2.5; p.x = H.x - Math.sin(H.yaw) * near1; p.z = H.z - Math.cos(H.yaw) * near1; p.y = Math.max(surfaceAt(p.x, p.z, H.y + 2), -.3); }
       // It goes to a place beside YOU, by the way you last walked. Turning the camera never moves it.
       const R = dragon ? .5 + size * 3 : .55, beside = dragon ? 1.9 + size * 6 : 1.7, ahead = dragon ? -.4 : .9, c = Math.cos(lead.yaw), n = Math.sin(lead.yaw); let pace = 0;
       if (f) { tx = f.x; tz = f.z; stop = f.d.r + (dragon ? 7 + size * 5 : 1.25); pace = 9; p.go = 0; } else if (s.stay) { [tx, tz] = s.stay; stop = .6; pace = 5; } else {
