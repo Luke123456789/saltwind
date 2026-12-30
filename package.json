@@ -1,0 +1,6 @@
+{
+  "name": "saltwind",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": { "@netlify/blobs": "^11.1.15" }
+}

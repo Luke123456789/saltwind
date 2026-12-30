@@ -34,6 +34,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/fight.js` | Special moves, weak spots, shields, and what monsters hate |
 | `js/secrets.js` | Little doors, jumping levels, hats, outfits and prizes |
 | `js/myth.js` | The dragon forge and your one-of-a-kind weapon |
+| `netlify/functions/weapon.mjs` | The online list of weapon powers that are taken |
 | `js/touch.js` | Playing on phones and tablets: the stick, the buttons and tapping |
 | `js/ui.js` | Menus, the title screen and starting the game |
 
@@ -43,7 +44,7 @@ Run `npx serve` in this folder, then open the address it shows.
 
 ## Put a change live
 
-Push to `main`. GitHub Pages puts it live by itself, and it is free. (Settings, Pages, Deploy from a branch, `main`.)
+The live game is on Netlify. Changes are saved on `main` and put live together when the bundle is ready. GitHub Pages would run the game too, but without the online list of weapon powers.
 
 ## Saves
 
