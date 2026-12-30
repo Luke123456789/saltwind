@@ -5,8 +5,8 @@ const SPOF = { hammer: 'slam', frost: 'ice', sun: 'sunny', drake: 'dash', sky: '
 const HATES = {}, SHRUGS = {}, setEl = (hate, shrug, list) => { for (const k of list.split(' ')) if (FOES[k]) { HATES[k] = hate; if (shrug) SHRUGS[k] = shrug; } };
 setEl('fire', 'ice', 'fwolf golem jarl mum_frost'); setEl('ice', 'fire', 'imp hound dragon whelp mum_golden wyrmking'); setEl('zap', '', 'jelly serpent squidlet inkheart crablet gemback captain'); setEl('fire', '', 'spore mother wisp spiderling broodmother mummy pharaoh toadling croak'); setEl('ice', '', 'scorpion colossus bat gloombat'); setEl('zap', '', 'skeleton boneking shade shadeling shadowme'); setEl('fire', 'zap', 'mum_storm');
 const ELN = { fire: ['fire', '#ff8a2a', '🔥'], ice: ['ice', '#9fe8ff', '❄️'], zap: ['lightning', '#fff27a', '⚡'] }, FXEL = { burn: 'fire', slow: 'ice' };
-const HIT = { el: null, brk: 0, sp: 0 }, withHit = (o, fn) => { const was = { ...HIT }; Object.assign(HIT, { el: null, brk: 0, sp: 0 }, o); try { return fn(); } finally { Object.assign(HIT, was); } };
-const weaponEl = () => FXEL[S.ench[S.weapon] || W().fx] || (S.weapon === 'sky' ? 'zap' : S.weapon === 'drake' ? 'fire' : null);
+const HIT = { el: null, brk: 0, sp: 0, my: 0 }, withHit = (o, fn) => { const was = { ...HIT }; Object.assign(HIT, { el: null, brk: 0, sp: 0, my: 0 }, o); try { return fn(); } finally { Object.assign(HIT, was); } };
+const weaponEl = () => FXEL[S.ench[S.weapon] || W().fx] || (S.weapon === 'myth' ? mythEl() : S.weapon === 'sky' ? 'zap' : S.weapon === 'drake' ? 'fire' : null);
 
 // ---------- shields and weak spots ----------
 const SHIELDY = { goblin: 4, shadeling: 4, skeleton: 4, crew: 3 }, spotM = new T.MeshBasicMaterial({ color: '#ffe95a', transparent: true, opacity: .9, depthTest: false, depthWrite: false, toneMapped: false });
@@ -22,10 +22,10 @@ const hurtFoe0 = hurtFoe; hurtFoe = function (f, n, kx = 0, kz = 0, c) {
   if (f.spotT > 0 && !HIT.dot) { n *= 2; f.spotT = 0; f.spot.visible = false; floatText(f.x, f.y + f.h * .6, f.z, 'Weak spot!'); puff(f.x, f.y + f.h * .5, f.z, ['#ffe95a', '#ffffff'], 24, 5, 4, 1.1, .7); tone(1200, .18, 'triangle', .16, 1800); }
   if (el && el === hate) { n *= 1.6; S.hates = S.hates && typeof S.hates === 'object' ? S.hates : {}; if (!S.hates[f.type]) { S.hates[f.type] = 1; toast(`${f.d.name} hates ${ELN[el][0]}!`); } puff(f.x, f.y + f.h * .5, f.z, ELN[el][1], 10, 3, 3, .9, .6); } else if (el && el === SHRUGS[f.type]) { n *= .6; if (once('shrug_' + el)) toast(`${f.d.name} does not mind ${ELN[el][0]}. Try something else`); } return hurtFoe0(f, n, kx, kz, c);
 };
-const strike0 = strike; strike = function () { return withHit({ el: weaponEl(), brk: S.weapon === 'hammer' ? 1 : 0 }, strike0); };
+const strike0 = strike; strike = function () { return withHit({ el: weaponEl(), brk: S.weapon === 'hammer' || S.weapon === 'myth' && (my().k === 3 || my().g === 6) ? 1 : 0, my: S.weapon === 'myth' && S.myth ? 1 : 0 }, strike0); };
 const cast0 = cast; cast = function (i) { return withHit({ el: [0, 4, 8].includes(i) ? 'fire' : i === 1 || i === 6 ? 'ice' : i === 3 ? 'zap' : null, brk: i === 4 ? 1 : 0 }, () => cast0(i)); };
 const stepBreath0 = stepBreath; stepBreath = function (dt) { if (H.breath > 0) withHit({ el: 'fire' }, () => stepBreath0(dt)); };
-const burst0 = burst; burst = function (s) { return withHit({ el: s.el || (s.fire ? 'fire' : s.ice || s.fx === 'slow' ? 'ice' : s.fx === 'burn' ? 'fire' : s.c === '#fff27a' ? 'zap' : null), brk: s.brk || s.blast > 3 ? 1 : 0 }, () => burst0(s)); };
+const burst0 = burst; burst = function (s) { return withHit({ el: s.el || (s.fire ? 'fire' : s.ice || s.fx === 'slow' ? 'ice' : s.fx === 'burn' ? 'fire' : s.c === '#fff27a' ? 'zap' : null), brk: s.brk || s.blast > 3 ? 1 : 0, my: s.my || 0 }, () => burst0(s)); };
 const tickFoe0 = tickFoe; tickFoe = function (f, dt) { return withHit({ el: null }, () => tickFoe0(f, dt)); };
 
 // ---------- holding the attack ----------
