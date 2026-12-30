@@ -4,7 +4,7 @@
 const NETV = 1, NETPRE = 'saltwind-v1-', MAXPALS = 3, NET = { on: false, host: false, me: 0, code: '', pals: {}, links: new Map(), asks: new Map(), duel: false, mine: null, off: 0, snap: new Map(), busy: '', sendT: 0, foeT: 0, buildT: 0, quiet: 0 };
 const SIGNALS = ['Hello!', 'Follow me!', 'Help!', 'Thank you!'], PALCOL = ['#ffd257', '#8fe3ff', '#ff9ac0', '#a6f08a'];
 const num = (v, lo, hi, d = 0) => Number.isFinite(v) ? clamp(v, lo, hi) : d, r2 = v => Math.round(v * 100) / 100, palName = p => p.name || 'A friend';
-const placeOf = () => H.cave ? 'c' + H.cave.id : H.hold ? 'h' + H.hold.id + NET.me : '', sharing = () => NET.on && Object.keys(NET.pals).length > 0;
+const placeOf = () => H.cave ? 'c' + H.cave.id + (H.cave.mine && NET.on ? '_' + NET.me : '') : H.hold ? 'h' + H.hold.id + NET.me : '', sharing = () => NET.on && Object.keys(NET.pals).length > 0;
 
 // ---------- joining and leaving ----------
 function getPeer(then) { if (typeof Peer !== 'undefined') return then(); const s = document.createElement('script'); s.src = 'js/lib/peerjs.min.js'; s.onload = then; s.onerror = () => netFail('Could not load. Check the internet and try again'); document.head.append(s); }
