@@ -307,7 +307,7 @@ function upkeep(dt) {
 }
 
 // ---------- saving ----------
-const pack = () => { S.x = +H.x.toFixed(1); S.z = +H.z.toFixed(1); S.boats = boats.map(b => [b.k, +b.x.toFixed(1), +b.z.toFixed(1), +b.ry.toFixed(2)]); S.at = Date.now(); S.riding = H.ride ? H.mk || 'dragon' : 0; S.high = inSky() ? 1 : 0; if (H.deck && boats.includes(H.lastBoat)) { S.x = H.lastBoat.x; S.z = H.lastBoat.z; } if (H.cave) { S.x = H.cave.ox; S.z = H.cave.oz; } return JSON.parse(JSON.stringify(NET.mine ? { ...S, builds: NET.mine } : S)); };
+const pack = () => { S.x = +H.x.toFixed(1); S.z = +H.z.toFixed(1); S.boats = boats.map(b => [b.k, +b.x.toFixed(1), +b.z.toFixed(1), +b.ry.toFixed(2)]); S.at = Date.now(); S.riding = H.ride ? H.mk || 'dragon' : 0; S.high = overSky() ? 1 : 0; if (H.deck && boats.includes(H.lastBoat)) { S.x = H.lastBoat.x; S.z = H.lastBoat.z; } if (H.cave) { S.x = H.cave.ox; S.z = H.cave.oz; } return JSON.parse(JSON.stringify(NET.mine ? { ...S, builds: NET.mine } : S)); };
 function save() { if (mode === 'title') return; try { localStorage.setItem('saltwind', JSON.stringify(pack())); } catch (e) { } }
 function load(d) {
   closeCave(); clearWork();
