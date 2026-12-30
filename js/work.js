@@ -56,8 +56,8 @@ function showTool() {
 // ---------- trees that fall ----------
 const falling = [], stumps = [], cracked = new Map(), rising = [];
 const BARK = { oak: '#7a5638', birch: '#e8e3d6', pine: '#5f4636', bogtree: '#4a4238', palm: '#a57c4b', charred: '#29242a' }, LEAF = { oak: ['#4f9440', '#7bbd55'], birch: ['#b8cf55', '#d3dc6a'], pine: ['#2f6b5c', '#438a70'], bogtree: ['#5d7f45', '#6b8c4c'], palm: ['#6da648', '#58923f'], charred: ['#352d33', '#5a5058'] }, TALL = { oak: 5, birch: 5.4, pine: 6.4, bogtree: 4.8, palm: 4.4, charred: 4 };
-function fell(n) {
-  const a = Math.atan2(n.x - H.x, n.z - H.z), len = TALL[n.type] * n.s, g = new T.Group(), m = new T.Mesh(NODES[n.type].geo, n.im.material); m.castShadow = true; m.scale.setScalar(n.s); m.rotation.y = n.ry - a; m.position.y = -.3 * n.s; g.add(m); g.rotation.order = 'YXZ'; g.position.set(n.x, n.y + .3 * n.s, n.z); g.rotation.y = a; scene.add(g);
+function fell(n, by = H) { // by: who cut it down. It falls away from them
+  const a = Math.atan2(n.x - by.x, n.z - by.z), len = TALL[n.type] * n.s, g = new T.Group(), m = new T.Mesh(NODES[n.type].geo, n.im.material); m.castShadow = true; m.scale.setScalar(n.s); m.rotation.y = n.ry - a; m.position.y = -.3 * n.s; g.add(m); g.rotation.order = 'YXZ'; g.position.set(n.x, n.y + .3 * n.s, n.z); g.rotation.y = a; scene.add(g);
   const tx = n.x + Math.sin(a) * len * .8, tz = n.z + Math.cos(a) * len * .8, rest = clamp(PI / 2 - Math.atan2(Math.max(groundAt(tx, tz), -.3) - n.y, len * .8) - .13, .9, 2);
   falling.push({ g, a, len, rest, n, ang: .03, v: .25, t: 0 }); const r = NODES[n.type].r * n.s, w = n.type === 'birch' ? .24 : .4, s = mesh([[cyl(w * .92, w * 1.08, .5, 7), BARK[n.type], 0, .16, 0], [cyl(w * .8, w * .8, .04, 7), '#e0bb85', 0, .42, 0]]); s.scale.setScalar(n.s); s.position.set(n.x, n.y, n.z); scene.add(s); stumps.push({ s, n });
   tone(120, .5, 'sawtooth', .07, 60); hiss(.45, 700, .16, 250, .2);
