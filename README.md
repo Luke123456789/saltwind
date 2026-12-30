@@ -31,6 +31,8 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/dragons.js` | Ice, storm and gold dragons, and their nests |
 | `js/builders.js` | Fishers, builders and building sites |
 | `js/court.js` | Your throne: villagers' choices, and knights on quests |
+| `js/fight.js` | Special moves, weak spots, shields, and what monsters hate |
+| `js/secrets.js` | Little doors, jumping levels, hats, outfits and prizes |
 | `js/touch.js` | Playing on phones and tablets: the stick, the buttons and tapping |
 | `js/ui.js` | Menus, the title screen and starting the game |
 
