@@ -58,7 +58,7 @@ function shipLoot(s) {
   for (const k in L) give(k, k === 'map' ? L[k] : Math.round(L[k] * lootMul(heroRank()))); const [x, z] = onShip(s, 0, -2.4 * BIG); puff(x, DECK_Y + .8, z, ['#ffd257', '#fff3b0'], 40, 3, 6, 1.1, 1.2); SFX.big(); S.flags['ship_' + s.id] = 1;
   if (s.ghost && !S.flags.bell) { S.flags.bell = 1; banner('An old village bell', 'Scratched on the side: Hollowmere, on the shore of Greenhollow'); } else banner('Pirate treasure!', 'There is more below deck'); save();
 }
-function shipNear() { if (!H.boat) return null; for (const s of SHIPS) if (['sail', 'hunt', 'stuck'].includes(s.state) && dist2(s.x, s.z, H.boat.x, H.boat.z) < 15) return { k: 'grapple', o: s, text: 'Jump aboard' }; return null; }
+function shipNear() { if (!H.boat) return null; for (const s of SHIPS) if (['sail', 'hunt', 'stuck'].includes(s.state) && dist2(s.x, s.z, H.boat.x, H.boat.z) < (H.boat.k === 'big' ? 30 : 15)) return { k: 'grapple', o: s, text: 'Jump aboard' }; return null; }
 function pirateNear(t) { const s = H.deck; if (s && !H.hold && s.state === 'held' && !s.looted && s.foes && s.foes.every(f => f.dead)) { const [x, z] = onShip(s, 0, -2.4 * BIG); t({ x, z, box: [DECK_Y, DECK_Y + .9, .7] }, dist2(x, z, H.x, H.z), 3, 'shiploot', 'Open the treasure chest', -4); } }
 function shoreBoat(b) { // after a fall, bring the boat to the nearest shore
   const l = landAt(H.x, H.z) || LANDS[0], a = l.id === 'green' ? .16 : Math.atan2(H.x - l.x, H.z - l.z); let d = dist2(H.x, H.z, l.x, l.z); while (d < 220 && groundAt(l.x + Math.sin(a) * d, l.z + Math.cos(a) * d) > -1.7) d++; b.x = l.x + Math.sin(a) * (d + 2); b.z = l.z + Math.cos(a) * (d + 2); b.ry = a; b.v = 0; toast('Your boat drifted to the shore nearby');
@@ -69,7 +69,7 @@ function stepPirates(dt) {
   if (H.deck && !H.hold && (H.boat || dist2(H.x, H.z, H.deck.x, H.deck.z) > 40)) H.deck = null;
   if (H.deck && !H.ride && !H.hold && H.y > H.deck.plat.y - .7 && H.y < H.deck.plat.y + .7 && H.deck.plat.y > 0) { const o = { deck: H.deck, x: H.x, z: H.z }; keepOnDeck(o); H.x = o.x; H.z = o.z; } // the rails
   for (const s of SHIPS) {
-    const g = s.B.g, me = H.boat || (H.ride ? H : null), D = dist2(H.x, H.z, s.x, s.z);
+    const g = s.B.g, me = H.boat || (flagOn() ? FS : null) || (H.ride ? H : null), D = dist2(H.x, H.z, s.x, s.z);
     if (s.state === 'gone') { s.wait -= dt; if (s.wait <= 0 && (s.ghost ? nightness > .6 && D > 15 : D > 60)) { const w = s.wait; resetShip(s); s.wait = w; s.state = 'sail'; g.visible = true; } else continue; }
     if (s.ghost) { if (nightness < .4 && s.state !== 'held' && s.state !== 'sink') { s.fade -= dt * .5; if (s.fade <= 0) { resetShip(s); g.visible = false; continue; } } else s.fade = Math.min(1, s.fade + dt * .4); if (Math.random() < .2) puff(s.x + Math.random() * 8 - 4, 1, s.z + Math.random() * 8 - 4, '#9ffff0', 1, .5, 1.2, 1, 1.2, -.3); }
     if (s.state === 'sail' || s.state === 'hunt') {
@@ -78,7 +78,7 @@ function stepPirates(dt) {
       let want; if (s.state === 'hunt') { const to = Math.atan2(H.x - s.x, H.z - s.z), side = angDiff(to, s.ry) > 0 ? -1 : 1; want = D > 27 ? to : D > 15 ? to + side * PI / 2 : to + side * 2.2; } else { s.a = Math.atan2(s.x - s.cx, s.z - s.cz); const o = dist2(s.x, s.z, s.cx, s.cz) - s.r; want = s.a + PI / 2 + clamp(o * .05, -1, 1.2); }
       const bad = a => groundAt(s.x + Math.sin(a) * 18, s.z + Math.cos(a) * 18) > -2.2 || groundAt(s.x + Math.sin(a) * 10, s.z + Math.cos(a) * 10) > -2.2; for (let i = 0; i < 9 && bad(want); i++) want += (i % 2 ? 1 : -1) * (i + 1) * .4;
       s.turn = clamp(angDiff(want, s.ry), -.65, .65); s.ry += s.turn * dt * 1.1; s.v = lerp(s.v, s.sp * (s.state === 'hunt' ? 1 : .6), dt * .6); const nx = s.x + Math.sin(s.ry) * s.v * dt, nz = s.z + Math.cos(s.ry) * s.v * dt; if (groundAt(nx, nz) < -1.4) { s.x = nx; s.z = nz; } else s.v = 0;
-      if (H.boat && D < 7.2) { const a = Math.atan2(H.boat.x - s.x, H.boat.z - s.z), x = s.x + Math.sin(a) * 7.2, z = s.z + Math.cos(a) * 7.2; if (groundAt(x, z) < -.8) { H.boat.x = x; H.boat.z = z; } }
+      if (H.boat && H.boat.k !== 'big' && D < 7.2) { const a = Math.atan2(H.boat.x - s.x, H.boat.z - s.z), x = s.x + Math.sin(a) * 7.2, z = s.z + Math.cos(a) * 7.2; if (groundAt(x, z) < -.8) { H.boat.x = x; H.boat.z = z; } }
       if (s.state === 'hunt') { s.cd -= dt; if (s.cd < 0 && D < 48 && mode === 'play') { s.cd = s.two ? 2.8 : 3.4; const e = 1 + D * .055; for (let i = 0; i < (s.two ? 2 : 1); i++) { const [x, z] = onShip(s, (angDiff(Math.atan2(H.x - s.x, H.z - s.z), s.ry) > 0 ? 1 : -1) * 2 * WIDE, i * 3 - 1.5); fireBall(x, 2.6, z, H.x + (Math.random() - .5) * e * 2, H.y + .4, H.z + (Math.random() - .5) * e * 2, { foe: 1, dmg: (s.two ? 15 : 12) * foePow('pirate'), blast: 2, c: s.ghost ? '#8fffe8' : '#2b2b33' }); } } if (!bossNow || bossNow === s.bar) bossNow = s.bar; } else if (bossNow === s.bar) bossNow = null;
     } else if (bossNow === s.bar) bossNow = null;
     if (s.state === 'stuck') { if (Math.random() < .3) puff(s.x, 3, s.z, '#5a5560', 1, 1, 2.5, 2, 1.6, -.5); s.away = D > 90 ? s.away + dt : 0; if (s.away > 25) { resetShip(s); continue; } }

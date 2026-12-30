@@ -44,9 +44,9 @@ function stepMate(h, dt) { // walks with you and fights
 let gunT = 0;
 let yardT = 0;
 function stepCrew(dt) {
-  if (!S.crew.length) return; stepYard(dt); yardT -= dt; if (yardT < 0) { yardT = 2; layYard(); } const b = H.boat && H.boat.k !== 'row' ? H.boat : null, seen = !H.ride && !H.hold;
+  if (!S.crew.length) return; stepYard(dt); yardT -= dt; if (yardT < 0) { yardT = 2; layYard(); } const b = H.boat && H.boat.k !== 'row' && H.boat.k !== 'big' ? H.boat : null, big = flagOn(), seen = !H.ride && !H.hold;
   for (const h of hands) { const j = h.c.j, sailor = j === 'sail', mate = j === 'fight' || sailor && !!H.deck; let on = false;
-    if (b && (sailor || j === 'fight')) { const k = sailor ? h.i : h.i + 3, L = { sail: [[.42, .55], [-.42, .1], [.42, -.5], [-.42, 1.05], [-.42, -.95]], ship: [[.6, 1.5], [-.6, .7], [.6, -.2], [-.6, 1.9], [-.6, -1.1]] }[b.k][k]; if (L) { on = true; h.gone = 1; const c = Math.cos(b.ry), s = Math.sin(b.ry); h.x = b.x + L[0] * c + L[1] * s; h.z = b.z - L[0] * s + L[1] * c; h.y = b.B.g.position.y; h.P.g.position.set(h.x, h.y - .02, h.z); h.P.g.rotation.set(b.rx || 0, b.ry, b.rz || 0, 'YXZ'); h.t += dt; posePerson(h.P, h.t, clamp(Math.abs(b.v) / 12, 0, 1), -1, 'sit'); } }
+    if (big && (sailor || j === 'fight')) { on = true; h.gone = 1; flagHand(h); } else if (b && (sailor || j === 'fight')) { const k = sailor ? h.i : h.i + 3, L = { sail: [[.42, .55], [-.42, .1], [.42, -.5], [-.42, 1.05], [-.42, -.95]], ship: [[.6, 1.5], [-.6, .7], [.6, -.2], [-.6, 1.9], [-.6, -1.1]] }[b.k][k]; if (L) { on = true; h.gone = 1; const c = Math.cos(b.ry), s = Math.sin(b.ry); h.x = b.x + L[0] * c + L[1] * s; h.z = b.z - L[0] * s + L[1] * c; h.y = b.B.g.position.y; h.P.g.position.set(h.x, h.y - .02, h.z); h.P.g.rotation.set(b.rx || 0, b.ry, b.rz || 0, 'YXZ'); h.t += dt; posePerson(h.P, h.t, clamp(Math.abs(b.v) / 12, 0, 1), -1, 'sit'); } }
     else if (mate && seen && !H.boat) { on = true; if (h.P.g.visible === false) h.gone = 1; stepMate(h, dt); }
     else if (h.home) { on = !H.cave && !H.hold && dist2(BOARD.x, BOARD.z, H.x, H.z) < 170; if (on) { if (!h.live) { h.job = null; h.stuck = 0; } h.live = 1; stepWorker(h, dt); on = dist2(h.x, h.z, H.x, H.z) < 130; h.live = 1; } else h.live = 0; }
     h.P.g.visible = on; }
