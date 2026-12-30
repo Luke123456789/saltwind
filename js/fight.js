@@ -9,7 +9,7 @@ const HIT = { el: null, brk: 0, sp: 0, my: 0 }, withHit = (o, fn) => { const was
 const weaponEl = () => FXEL[S.ench[S.weapon] || W().fx] || (S.weapon === 'myth' ? mythEl() : S.weapon === 'sky' ? 'zap' : S.weapon === 'drake' ? 'fire' : null);
 
 // ---------- shields and weak spots ----------
-const SHIELDY = { goblin: 4, shadeling: 4, skeleton: 4, crew: 3 }, spotM = new T.MeshBasicMaterial({ color: '#ffe95a', transparent: true, opacity: .9, depthTest: false, depthWrite: false, toneMapped: false });
+const SHIELDY = { goblin: 4, shadeling: 4, skeleton: 4, pirate: 3 }, spotM = new T.MeshBasicMaterial({ color: '#ffe95a', transparent: true, opacity: .9, depthTest: false, depthWrite: false, toneMapped: false });
 const bucklerG = bake([[cyl(.52, .52, .1, 10), '#7a4f2c', 0, 0, 0, PI / 2], [torus(.5, .06, 14), '#9aa3ad', 0, 0, .03], [ico, '#c3c9d2', 0, 0, .08, 0, 0, 0, .15, .15, .1], [box, '#9aa3ad', 0, 0, .06, 0, 0, 0, .9, .07, .04]]);
 const makeFoe0 = makeFoe; makeFoe = function (sp) {
   const f = makeFoe0(sp), d = f.d; if ((SHIELDY[f.type] || 0) > Math.abs(Math.round(sp.x * 13 + sp.z * 7)) % 10) { f.buck = 4; f.bm = new T.Mesh(bucklerG, litMat); f.bm.castShadow = true; f.bm.position.set(-.12, 1.02, .56); f.M.g.add(f.bm); }

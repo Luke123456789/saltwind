@@ -118,7 +118,7 @@ function stepExtra(dt, ci, cj) {
 
 // ---------- things to use ----------
 function caveNear(t) {
-  if (H.cave && H.cave.mine) return digNear(t); if (!H.cave) { pitNear(t); for (const c of CAVES) t(c, dist2(c.dx, c.dz, H.x, H.z), 3, 'cavein', 'Go into the cave', -1.5); return; } const [sx, sz] = CAVE.start, tk = (o, r, k, text, b) => t(o, dist2(o.x, o.z, H.x, H.z), r, k, text, b);
+  if (H.cave && H.cave.mine) return digNear(t); if (!H.cave) { pitNear(t); fateNear(t); for (const c of CAVES) t(c, dist2(c.dx, c.dz, H.x, H.z), 3, 'cavein', 'Go into the cave', -1.5); return; } const [sx, sz] = CAVE.start, tk = (o, r, k, text, b) => t(o, dist2(o.x, o.z, H.x, H.z), r, k, text, b);
   t(CAVE, dist2(sx, sz - 1.2, H.x, H.z), 1.8, 'caveout', H.cave.realm ? H.cave.level ? 'Leave the secret level' : 'Go back to Greenhollow' : 'Climb out of the cave', .2); if (!H.cave.realm) t(CAVE, dist2(sx + 1.2, sz - .9, H.x, H.z), 1.7, 'cavetorch', 'Take a torch', -.4); for (const o of CAVE.ores) tk(o, 2.6, 'moonore', 'Mine the moonstone', -.8); for (const o of CAVE.braz) if (!o.lit) tk(o, 2.1, 'braz', 'Light the brazier', -.8);
   for (const o of CAVE.hides) if (!o.done) tk(o, 2.3, 'hide', 'Search here', -.8); for (const o of CAVE.mirrors) tk(o, 2.3, 'mirror', 'Turn the mirror', -.8); if (H.cave.id === 'spore' && !CAVE.open && CAVE.gate) t(CAVE, dist2(CAVE.gate.position.x, CAVE.gate.position.z, H.x, H.z), 2.8, 'lockgate', CAVE.key ? 'Unlock the door' : 'The door is locked', -.5);
   for (const o of CAVE.chests) if (!S.flags[o.id]) tk(o, 2.4, 'cavechest', 'Open the chest', -1); else if (o.boss && bossGone() && !H.cave.realm) tk(o, 2.4, 'caveout', 'Climb out into the light', 0);
