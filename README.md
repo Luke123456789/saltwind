@@ -28,6 +28,9 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/halls.js` | Big buildings with insides: tent, barn, watchtower, big house, shop and castle |
 | `js/realms.js` | The old portal, Shadow Realm, Dragon Realm, sky islands and sky creatures |
 | `js/workers.js` | What hired people do on your island: chop, mine, farm and cook for real |
+| `js/dragons.js` | Ice, storm and gold dragons, and their nests |
+| `js/builders.js` | Fishers, builders and building sites |
+| `js/court.js` | Your throne: villagers' choices, and knights on quests |
 | `js/touch.js` | Playing on phones and tablets: the stick, the buttons and tapping |
 | `js/ui.js` | Menus, the title screen and starting the game |
 
