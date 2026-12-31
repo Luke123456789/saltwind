@@ -38,6 +38,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/dig.js` | The mine under your island: digging, gems, giant bones and the lift |
 | `js/fate.js` | Choices that come back later in the game |
 | `js/flagship.js` | Your own giant ship |
+| `js/critters.js` | Six magic creatures that help you |
 | `netlify/functions/weapon.mjs` | The online list of weapon powers that are taken |
 | `js/touch.js` | Playing on phones and tablets: the stick, the buttons and tapping |
 | `js/ui.js` | Menus, the title screen and starting the game |
