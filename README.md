@@ -33,6 +33,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/court.js` | Your throne: villagers' choices, and knights on quests |
 | `js/fight.js` | Special moves, weak spots, shields, and what monsters hate |
 | `js/secrets.js` | Little doors, jumping levels, hats, outfits and prizes |
+| `js/smith.js` | How your own weapon is drawn: shapes, patterns and the magic around it |
 | `js/myth.js` | The dragon forge and your one-of-a-kind weapon |
 | `js/dig.js` | The mine under your island: digging, gems, giant bones and the lift |
 | `js/fate.js` | Choices that come back later in the game |
