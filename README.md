@@ -42,6 +42,9 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/cart.js` | The mine cart ride and the Crystal Queen |
 | `js/voyage.js` | Ship paint and flags, treasure trips, friends on your ship |
 | `js/town.js` | Big choices that change a whole village |
+| `players.html` | The players' page: everybody who said yes, behind a password |
+| `netlify/functions/stats.mjs` | Keeps those numbers and checks the password (`STATS_PASSWORD` in Netlify) |
+| `js/share.js` | Asks the player, and sends their numbers if they say yes |
 | `js/critters.js` | Six magic creatures that help you |
 | `netlify/functions/weapon.mjs` | The online list of weapon powers that are taken |
 | `js/touch.js` | Playing on phones and tablets: the stick, the buttons and tapping |
