@@ -1,7 +1,16 @@
 # Plain files. The build only copies the game, so that the function and its library are not served as pages.
 [build]
-  command = "rm -rf dist && mkdir dist && cp -r index.html img js dist/"
+  command = "rm -rf dist && mkdir dist && cp -r index.html players.html img js dist/"
   publish = "dist"
+
+# The players' page should not show up in Google.
+[[headers]]
+  for = "/players*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'"
 
 # Always check for a new version, so a deploy shows up on the next refresh.
 [[headers]]
