@@ -33,7 +33,7 @@ const FATES = {
 };
 const FIDS = Object.keys(FATES), fst = id => (S.fate || {})[id], fgood = id => { const q = fst(id); return !!q && !!q.done && (q.o === 0 || !!q.fix || !FATES[id].fix); }, fbad = id => { const q = fst(id); return !!q && !!q.done && q.o === 1 && !q.fix && !!FATES[id].fix; };
 const kindness = () => FIDS.reduce((a, id) => { const q = fst(id); return a + (!q ? 0 : q.fix ? .5 : FATES[id].opts[q.o][2]); }, 0) + (S.flags.forgiven ? 1 : S.flags.banished ? -1 : 0);
-const priceOf = k => Math.max(1, Math.round(PRICE[k][0] * (kindness() >= 2 ? .8 : kindness() <= -2 ? 1.2 : 1)));
+const priceOf = k => Math.max(1, Math.round(PRICE[k][0] * (kindness() >= 2 ? .8 : kindness() <= -2 ? 1.2 : 1) * priceT()));
 const fateGreet = () => kindness() >= 2 ? 'Everybody is talking about how kind you are! ' : kindness() <= -2 ? 'Oh. It is you. I have heard about what you did. ' : '';
 function cleanFate() { const o = {}, f = S.fate && typeof S.fate === 'object' ? S.fate : {}; for (const id of FIDS) { const q = f[id]; if (q && (q.o === 0 || q.o === 1)) o[id] = { o: q.o, at: Number.isFinite(q.at) ? Math.min(q.at, S.played + 900) : 0, done: q.done ? 1 : 0, fix: q.fix ? 1 : 0, day: Number.isFinite(q.day) ? q.day : -1 }; } S.fate = o; }
 

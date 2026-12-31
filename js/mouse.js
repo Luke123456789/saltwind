@@ -48,7 +48,7 @@ function boxOf({ k, o }) {
   if (k === 'chest') return [o.x, o.z, .1, .8, .8]; if (k === 'shrine') return [o.x, o.z, .3, 3, 1.1];
   if (k === 'node') { const d = NODES[o.type]; return d.gives === 'wood' ? [o.x, o.z, .3, 4.5 * o.s, .9] : [o.x, o.z, .1, d.hp > 1 ? 1.1 * o.s : .5, d.hp > 1 ? 1 : .5]; }
   if (k === 'tend') return [o.ax, o.az, .2, 1.1, .9]; if (Array.isArray(o)) return [o[0], o[1], .2, 1.8, 1.3];
-  if (o.b.id === 'cottage') return [o.e[1], o.e[2], .5, 3, 3]; return [o.e[1], o.e[2], .1, 1.4, 1.3];
+  if (!o.b || !o.e) return Number.isFinite(o.x) && !o.hold ? [o.x, o.z, .2, 2, 1] : [1e4, 1e4, 0, 1, 1]; if (o.b.id === 'cottage') return [o.e[1], o.e[2], .5, 3, 3]; return [o.e[1], o.e[2], .1, 1.4, 1.3];
 }
 // The thing in reach that the pointer is on.
 function pickReach() { if (!ptr.on || H.boat) return null; let best = null, bs = 1; for (const q of reach) { const [x, z, y0, y1, r] = boxOf(q), g = q.k === 'node' ? q.o.y : Math.max(surfaceAt(x, z), 0), s = ptrOff(x, z, g + y0, g + y1, r); if (s < bs) { bs = s; best = q; } } return best; }
