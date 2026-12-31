@@ -1,7 +1,7 @@
 // The story: the opening scene, the clues, the forgotten sixth land, and Nerith, its queen.
 // Flags: clue_<land>, gloam (the island has risen), nerithDown, then forgiven or banished.
 const GLOAM = { id: 'gloam', name: 'The Gloam', sub: 'The land that everybody forgot', own: 1, biome: 'murk', x: 360, z: -310, r: 84, amp: 0, map: '#6d5a86' };
-const DIFFS = { easy: ['Easy', 'Monsters are weaker. Clues have a light above them.', .7, 750, .75], normal: ['Normal', 'Normal monsters. Clues are hidden.', 1, 1200, 1], hard: ['Hard', 'Monsters are stronger and hit harder. The clues are riddles only.', 1.4, 1900, 1.35] };
+const DIFFS = { easy: ['Easy', 'Monsters are weaker. The gold story light shows from far away.', .7, 750, .75], normal: ['Normal', 'Normal monsters. A gold light shows the way when you are near.', 1, 1200, 1], hard: ['Hard', 'Monsters are stronger and hit harder. There is no gold story light.', 1.4, 1900, 1.35] };
 const diff = () => DIFFS[Object.hasOwn(DIFFS, S.diff) ? S.diff : 'normal'];
 // monsters: [2] is how hard they hit, [3] is Nerith's health, [4] is everyone else's health
 const clueCount = () => CLUES.filter(c => S.flags['clue_' + c.id]).length;
@@ -113,7 +113,7 @@ function finish(kind) {
 // ---------- every moment ----------
 let riseT = 0;
 function stepStory(dt) {
-  stepTides(dt); if (queen) { posePerson(queen.P, WIND.value, 0); queen.P.head.rotation.x = S.flags.forgiven ? 0 : .35; } for (const c of CLUES) { const f = !!S.flags['clue_' + c.id]; c.beam.visible = !f && S.diff === 'easy'; if (!f && dist2(c.x, c.z, H.x, H.z) < 22 && Math.random() < .12) puff(c.x, groundAt(c.x, c.z) + 1.2, c.z, '#c9a4ff', 1, .6, 1.4, .9, 1.2, -.3); }
+  stepTides(dt); if (queen) { posePerson(queen.P, WIND.value, 0); queen.P.head.rotation.x = S.flags.forgiven ? 0 : .35; } for (const c of CLUES) { const f = !!S.flags['clue_' + c.id]; c.beam.visible = false; if (!f && dist2(c.x, c.z, H.x, H.z) < 22 && Math.random() < .12) puff(c.x, groundAt(c.x, c.z) + 1.2, c.z, '#c9a4ff', 1, .6, 1.4, .9, 1.2, -.3); }
   if (!S.flags.gloam && S.flags.united && clueCount() === 5 && !bossNow && !H.deck && !H.job && dist2(H.x, H.z, GLOAM.x, GLOAM.z) > 130) { riseT += dt; if (riseT > 9) { riseT = 0; riseGloam(); } } else riseT = 0;
 }
 function storyNear(t) { for (const c of CLUES) t(c, dist2(c.x, c.z, H.x, H.z), 2.7, 'clue', S.flags['clue_' + c.id] ? c.title : 'Look at the strange stone', S.flags['clue_' + c.id] ? 1 : -2); if (queen) t(queen, dist2(queen.x, queen.z, H.x, H.z), 3.4, 'queen', 'Talk to Nerith', -2); }

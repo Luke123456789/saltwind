@@ -45,6 +45,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `players.html` | The players' page: everybody who said yes, behind a password |
 | `netlify/functions/stats.mjs` | Keeps those numbers and checks the password (`STATS_PASSWORD` in Netlify) |
 | `js/share.js` | Asks the player, and sends their numbers if they say yes |
+| `js/tale.js` | The story trail: goals, gold light, short scenes, what people say |
 | `js/onepet.js` | Only one pet follows you at a time |
 | `js/critters.js` | Six magic creatures that help you |
 | `netlify/functions/weapon.mjs` | The online list of weapon powers that are taken |
