@@ -47,6 +47,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/share.js` | Asks the player, and sends their numbers if they say yes |
 | `js/favour.js` | Tells you when a favour is done |
 | `js/siege.js` | Scorpion, catapult and trebuchet, and the raiders who come at night |
+| `js/phone.js` | Phones: big menu, hold to attack, Big hit, moving the buttons, picture quality |
 | `js/update.js` | New version notice that carries your game on, full screen, copy and paste your game |
 | `js/tale.js` | The story trail: goals, gold light, short scenes, what people say |
 | `js/onepet.js` | Only one pet follows you at a time |
