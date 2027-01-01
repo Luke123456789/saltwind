@@ -15,13 +15,7 @@ const chNow = () => { const F = S.flags; if (F.forgiven || F.banished) return 8;
 const chShot = n => { const [t, s, v] = CHAPS[n - 1], g = taleNow(), end = S.flags.forgiven ? 'You made six lands friends again. Nobody is alone now.' : 'You stopped the Moon Queen. The five lands are safe.'; return { ...v(), t: g ? 'Your goal: ' + g.t : 'The world is still yours to play in.', dur: 25, card: `<div class="chT"><p>${n < 8 ? 'Chapter ' + n : 'You finished the story'}</p><h2>${t}</h2><span>${n < 8 ? s : end}</span></div>`, chime: 1 }; };
 const QUEST = [['Find 5 clues', 'One is hidden in each land. They tell you who the Moon Queen really is.'], ['Make 5 lands friends', 'Help the people in each land, and beat the monster that guards it.'], ['Stop the Moon Queen', 'She loses her power when the five lands are friends again.']];
 const questCard = () => `<div class="chT"><h2>Your quest</h2><ol>${QUEST.map(([a, b], i) => `<li><i>${i + 1}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ol></div>`;
-INTRO.splice(0, INTRO.length,
-  { ...vista('Once, five lands were the best of friends. Boats sailed between them every day.', DOCK.x, DOCK.z, 34, 8, .1, 9), dur: 10 },
-  { ...seeHer('Then the Moon Queen came. She told lies, and she made the lands hate each other.', HOLLOW.x + 3, HOLLOW.z + 3, .8), dur: 10 },
-  { ...vista('She sent monsters to guard every land. Now all the doors are shut, and everyone is alone.', 415, 90, 62, 30, 4.2, 19, 8), dur: 10 },
-  { ...mist('Nobody knows who she really is, or why she did it.'), dur: 10 },
-  { ...vista('But you are different. You are not afraid to go and find out. Will you help us?', 0, 40, 26, 7, -.4, 8), dur: 10 },
-  { ...vista('This is your quest. You can see it again in your Book.', 0, 28, 38, 13, 1.2, 8), dur: 40, card: questCard(), chime: 1 });
+// The opening itself is in js/cutscene.js.
 
 // The big words in the middle of a scene.
 function showCard(s) { const e = $('chap'); e.hidden = !s || !s.card; if (s && s.card) { e.innerHTML = s.card; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; if (s.chime) [392, 523, 659, 784].forEach((f, i) => tone(f, 1.1, 'triangle', .09, 0, i * .16)); } }

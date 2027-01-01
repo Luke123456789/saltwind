@@ -51,6 +51,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/update.js` | New version notice that carries your game on, full screen, copy and paste your game |
 | `js/chapters.js` | The opening, your quest, chapter titles and the guide at the start |
 | `js/bosswep.js` | Boss weapons: looks, powers, Big hits, trophy wall and Book page |
+| `js/cutscene.js` | The film set: actors, props, memories, boss intros and the endings |
 | `js/tale.js` | The story trail: goals, gold light, short scenes, what people say |
 | `js/onepet.js` | Only one pet follows you at a time |
 | `js/critters.js` | Six magic creatures that help you |
