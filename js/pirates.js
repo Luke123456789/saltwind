@@ -41,8 +41,15 @@ function keepOnDeck(f) { if (f.deck.hold) return f.deck.clamp(f); const s = f.de
 // ---------- cannons ----------
 function fireBall(x, y, z, tx, ty, tz, o) { const d = Math.max(3, Math.hypot(tx - x, tz - z)), v = 30, t = d / v; shoot({ x, y, z, vx: (tx - x) / d * v, vz: (tz - z) / d * v, vy: (ty - y) / t + 6 * t, grav: 12, c: '#2b2b33', s: .3, life: 4, ball: 1, ...o }); puff(x, y, z, ['#e9e6df', '#b8b4ac'], 10, 2, 1.5, 1.4, .8, -.4); SFX.boom(); }
 function hitShip(sh) { for (const s of SHIPS) if (['sail', 'hunt', 'stuck'].includes(s.state) && sh.y < 10 && inShip(s, sh.x, sh.z, .3)) { s.kick = 1; const n = Math.round(sh.dmg); if (s.state !== 'stuck') { s.bar.hp -= n; s.state = 'hunt'; floatText(sh.x, 5, sh.z, n); if (s.bar.hp <= 0) { s.bar.hp = 0; s.state = 'stuck'; s.v = 0; s.B.sail.visible = false; SFX.big(); puff(s.x, 5, s.z, ['#2b2b33', s.sail, '#ff8a2a'], 40, 6, 5, 2, 1.2); toast('Her sails are gone! Get close and press E to jump aboard'); } } puff(sh.x, sh.y, sh.z, ['#8a6242', '#ff9a3a'], 12, 4, 4, 1, .7); SFX.hit(); return true; } return false; }
+// Too small for cannons, or no cannons yet? Then you shoot your own bow, staff or pistol from the boat.
+const boatGuns = b => b.k === 'big' || b.k !== 'row' && !!S.own.cannon;
+const boatShot = () => W().kind ? S.weapon : Object.keys(WEAPONS).filter(k => WEAPONS[k].kind && S.own[k]).sort((a, b) => WEAPONS[b].dmg - WEAPONS[a].dmg)[0] || null;
+function shootFromBoat() {
+  const k = boatShot(); if (!k) { H.fire = 1.5; return toast(H.boat.k === 'row' ? 'This boat is too small for cannons. Get a bow or a staff to shoot from it' : 'Make a bow to shoot from here, or ship cannons at a forge'); }
+  const was = S.weapon, yaw = H.yaw; S.weapon = k; H.fire = (W().time || .46) * 1.25; H.aim = aim(38, .45); H.calm = 0; loose(); S.weapon = was; H.yaw = yaw; H.cast = .25;
+}
 function fireCannons() {
-  const b = H.boat; if (!b || (H.fire || 0) > 0) return; if (!S.own.cannon || b.k === 'row') { H.fire = 1.5; return toast(b.k === 'row' ? 'This boat is too small for cannons' : 'You need cannons. Make them at a forge, under Tools and boats'); }
+  const b = H.boat; if (!b || (H.fire || 0) > 0) return; if (!boatGuns(b)) return shootFromBoat();
   H.fire = 1.1; const [fx, fz] = ptrDir(), a = Math.atan2(fx, fz); let t = null, bs = .55; for (const s of SHIPS) { if (s.state !== 'hunt' && s.state !== 'sail') continue; const d = dist2(s.x, s.z, b.x, b.z), e = Math.abs(angDiff(Math.atan2(s.x - b.x, s.z - b.z), a)); if (d < 62 && e < bs) { bs = e; t = [s.x + Math.sin(s.ry) * s.v * d / 30, 1.8, s.z + Math.cos(s.ry) * s.v * d / 30]; } }
   if (!t) { const f = aim(50, .45); t = f ? [f.x, f.y + f.h * .4, f.z] : [b.x + fx * 38, 0, b.z + fz * 38]; } for (const q of b.k === 'ship' ? [-1, 0, 1] : [-.5, .5]) fireBall(b.x + fx * 1.6 + Math.sin(b.ry) * q * 1.4, H.y + 1.1, b.z + fz * 1.6 + Math.cos(b.ry) * q * 1.4, t[0] + Math.sin(b.ry) * q * 1.6, t[1], t[2] + Math.cos(b.ry) * q * 1.6, { dmg: b.k === 'ship' ? 22 : 20, blast: 1.6 }); kickBoat(b, -fx, -fz, .5); cam.shake = calm ? 0 : .25;
 }

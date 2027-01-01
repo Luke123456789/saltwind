@@ -8,20 +8,24 @@ const say = t => { if (!touch || !t) return t; for (const [a, b] of SAY) t = t.r
 
 const key = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true }));
 const PADS = { // [label, what it does, size]
-  walk: [['Sword', 'hit', 1], ['Jump', 'Space'], ['Dodge', 'KeyQ']], boat: [['Fire', 'hit', 1]], row: [], cart: [['Jump', 'Space', 1]], ride: [['Fire', 'hit', 1], ['Up', 'Space'], ['Down', 'ShiftLeft']], build: [['Place', 'place', 1], ['Turn', 'KeyR'], ['Stop', 'KeyB'], ['Take down', 'KeyX']],
+  walk: [['Sword', 'hit', 1], ['Jump', 'Space'], ['Dodge', 'KeyQ']], boat: [['Fire', 'hit', 1]], bow: [['Shoot', 'hit', 1]], row: [], cart: [['Jump', 'Space', 1]], ride: [['Fire', 'hit', 1], ['Up', 'Space'], ['Down', 'ShiftLeft']], build: [['Place', 'place', 1], ['Turn', 'KeyR'], ['Stop', 'KeyB'], ['Take down', 'KeyX']],
 };
 const PAD_WORDS = { bow: 'Bow', staff: 'Staff' };
-function drawPad() { const m = RD.on ? 'cart' : building ? 'build' : H.ride ? 'ride' : H.boat ? (H.boat.k === 'big' || H.boat.k !== 'row' && S.own.cannon ? 'boat' : 'row') : 'walk', word = m === 'walk' ? PAD_WORDS[W().kind] || 'Sword' : '', id = m + word; if (id === padMode) return; padMode = id; letGo(); keys.ShiftLeft = 0; $('pad').className = m; $('pad').innerHTML = PADS[m].map(([t, a, big], i) => `<button class="pb${big ? ' big' : ''} p${i}" data-pad="${a}">${big && word ? word : t}</button>`).join(''); }
+function drawPad() { const m = RD.on ? 'cart' : building ? 'build' : H.ride ? 'ride' : H.boat ? (boatGuns(H.boat) ? 'boat' : boatShot() ? 'bow' : 'row') : 'walk', word = m === 'walk' ? PAD_WORDS[W().kind] || 'Sword' : '', id = m + word; if (id === padMode) return; padMode = id; letGo(); keys.ShiftLeft = 0; $('pad').className = m; $('pad').innerHTML = PADS[m].map(([t, a, big], i) => `<button class="pb${big ? ' big' : ''} p${i}" data-pad="${a}">${big && word ? word : t}</button>`).join(''); }
 const held = new Map(); // finger id: what it is holding
 function letGo(id) { for (const [k, a] of [...held]) if (id === undefined || k === id) { held.delete(k); if (a === 'hit') keys.Mouse0 = 0; else if (a !== 'place') key(a, false); } }
-$('pad').addEventListener('pointerdown', e => { const b = e.target.closest('[data-pad]'); if (!b) return; e.preventDefault(); if (mode !== 'play' || panel) return; startAudio(); const a = b.dataset.pad; held.set(e.pointerId, a); if (a !== 'place') ptr.on = false; if (a === 'hit') { keys.Mouse0 = 1; attack(); } else if (a === 'place') placeBuild(); else key(a, true); });
+$('pad').addEventListener('pointerdown', e => { const b = e.target.closest('[data-pad]'); if (!b) return; e.preventDefault(); if (mode !== 'play' || panel) return; startAudio(); const a = b.dataset.pad; held.set(e.pointerId, a); if (a === 'hit') Object.assign(fireF, { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 }); if (a !== 'place') ptr.on = false; if (a === 'hit') { keys.Mouse0 = 1; attack(); } else if (a === 'place') placeBuild(); else key(a, true); });
+// Keep your thumb on the fire button and slide it to aim.
+const fireF = { id: null, x: 0, y: 0, far: 0 }; let aimT = 0;
+addEventListener('pointermove', e => { if (e.pointerId !== fireF.id || held.get(e.pointerId) !== 'hit' || mode !== 'play' || panel) return; const dx = e.clientX - fireF.x, dy = e.clientY - fireF.y; fireF.far += Math.hypot(dx, dy); fireF.x = e.clientX; fireF.y = e.clientY; if (fireF.far > 8) look(dx * 2.4, dy * 1.9); });
+const steadyAim = () => W().kind && (aimT > 0 || gaze.id !== null); // the view stays still while you aim
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => letGo(e.pointerId));
 $('menuB').addEventListener('click', () => { if (mode === 'play' && !panel) openPanel('bag'); });
 
 // Fingers on the world itself.
 function tapWorld(x, y) {
   if (mode !== 'play' || panel) return; ptr.x = x; ptr.y = y; ptr.on = true; if (building) return; // the see-through building moves there
-  if (H.boat || H.ride) { if (H.ride || S.own.cannon && H.boat.k !== 'row') attack(); ptr.on = false; return; }
+  if (H.boat || H.ride) { if (H.ride || boatGuns(H.boat) || boatShot()) attack(); ptr.on = false; return; }
   const f = pickFoe(), q = f ? null : pickReach(); if (f) attack(); else if (q) { near = q; interact(); } else { const n = pickFarFriend(); if (n) hint(`Walk closer to talk to ${n.name}`); } ptr.on = false;
 }
 view.addEventListener('touchstart', e => {
@@ -42,16 +46,17 @@ function dropStick() { stick.id = null; stick.dx = stick.dy = 0; $('stick').clas
 function stepTouch() {
   if (!touch) return; const up = upright(); if ($('turn').hidden === up) { $('turn').hidden = !up; if (up) { dropStick(); letGo(); gaze.id = null; } }
   if (panel || mode !== 'play') { if (stick.dx || stick.dy) dropStick(); if (held.size) letGo(); gaze.id = mode === 'look' ? gaze.id : null; return; }
+  aimT = keys.Mouse0 || gaze.id !== null || H.atk >= 0 ? 2.5 : Math.max(0, aimT - 1 / 60); const dot = !RD.on && !building && !!(H.boat ? boatGuns(H.boat) || boatShot() : H.ride || W().kind), dt = $('dot'); if (dt.hidden === dot) dt.hidden = !dot; if (dot) dt.classList.toggle('on', !!aim(H.boat ? 50 : H.ride ? 48 : 34, .45));
   drawPad(); if (!H.ride) keys.ShiftLeft = Math.hypot(stick.dx, stick.dy) > .94 ? 1 : 0; if (building && (stick.dx || stick.dy)) ptr.on = false;
 }
 function setTouch(on) {
   if (touch === on) return; touch = on; document.body.classList.toggle('touch', on); free = on; ptr.on = false; padMode = ''; $('playNote').textContent = on ? 'Turn your phone sideways to play. Your game saves by itself.' + homeTip() : 'Play with a keyboard and mouse, or on a phone. Your game saves by itself.';
-  if (on) { unlock(); px = Math.min(px, 1.25); size(); if (sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } } else { dropStick(); letGo(); $('turn').hidden = true; }
+  if (on) { unlock(); px = Math.min(px, 1.25); size(); if (sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } } else { dropStick(); letGo(); $('turn').hidden = true; $('dot').hidden = true; }
 }
 function fillScreen() { if (!touch) return; const d = document.documentElement; try { const p = d.requestFullscreen && !document.fullscreenElement && d.requestFullscreen({ navigationUI: 'hide' }); p && p.then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); } catch (e) { } }
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setTouch(true); else if (e.pointerType === 'mouse' && touch && !matchMedia('(pointer:coarse)').matches) setTouch(false); }, true);
 addEventListener('pagehide', () => save()); for (const n of ['gesturestart', 'dblclick']) document.addEventListener(n, e => e.preventDefault());
-const TOUCH_KEYS = [['Left thumb', 'Move. Push to the edge to run'], ['Right thumb', 'Drag to look around'], ['Tap', 'Use people, trees, chests and boats'], ['Tap a monster', 'Fight it'], ['Sword', 'Swing. Hold it, then let go for a special move'], ['Bottom boxes', 'Tap to cast a spell or drink a potion'], ['Little map', 'Tap to open the big map'], ['Menu', 'Bag, crafting, building, pets and more']];
+const TOUCH_KEYS = [['Left thumb', 'Move. Push to the edge to run'], ['Right thumb', 'Drag to look around'], ['Tap', 'Use people, trees, chests and boats'], ['Tap a monster', 'Fight it'], ['Sword', 'Swing. Hold it, then let go for a special move'], ['Bow or staff', 'Shoots at the dot. Slide your thumb on the button to aim'], ['Bottom boxes', 'Tap to cast a spell or drink a potion'], ['Little map', 'Tap to open the big map'], ['Menu', 'Bag, crafting, building, pets and more']];
 // How big the buttons are, and buzzing. Both are kept on this phone, not in the saved game.
 const keepT = (k, v) => { try { if (v !== undefined) localStorage.setItem('saltwind_' + k, v); return localStorage.getItem('saltwind_' + k); } catch (e) { return null; } };
 const btnSize = () => clamp(+keepT('btn') || (Math.min(innerWidth, innerHeight) > 620 ? 1.3 : 1), .8, Math.min(1.6, innerWidth / 600)), setBtn = v => { if (v) keepT('btn', v); document.documentElement.style.setProperty('--bk', btnSize()); }; setBtn(); addEventListener('resize', () => setBtn());

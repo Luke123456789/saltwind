@@ -29,8 +29,10 @@ function ptrDir() {
   const f = pickFoe(), g = f || ptrGround();
   if (g) { const dx = g.x - H.x, dz = g.z - H.z, d = Math.hypot(dx, dz); return d > .7 ? [dx / d, dz / d] : [Math.sin(H.yaw), Math.cos(H.yaw)]; }
   if (ptr.on) { const d = Math.hypot(_ray.x, _ray.z) || 1; return [_ray.x / d, _ray.z / d]; }
-  return touch && !H.boat && !H.ride ? facing() : fwd();
+  return touch && !H.boat && !H.ride && !lookAim() ? facing() : fwd();
 }
+// On a phone, a sword swings the way you walk, but arrows, staffs and spells go the way you look.
+const lookAim = () => !building && !!(W().kind || H.cast > 0 || H.breath > 0 || H.boat || H.ride);
 // A spot on the ground for spells that land somewhere: the pointer, but no further than max.
 function ptrSpot(max, usual) { const g = ptrGround(), [fx, fz] = ptrDir(), d = g ? Math.min(max, dist2(g.x, g.z, H.x, H.z)) : usual; return [H.x + fx * d, H.z + fz * d]; }
 
