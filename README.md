@@ -52,6 +52,11 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/chapters.js` | The opening, your quest, chapter titles and the guide at the start |
 | `js/bosswep.js` | Boss weapons: looks, powers, Big hits, trophy wall and Book page |
 | `js/cutscene.js` | The film set: actors, props, memories, boss intros and the endings |
+| `js/voice.js` | Reads the story out loud, and lights up each word |
+| `js/weather.js` | Rain, storms, fog, snow and sandstorms, and what they change |
+| `js/badges.js` | Badges, prizes, titles and trophies |
+| `js/rush.js` | Boss Rush |
+| `js/pad.js` | Xbox, PlayStation and other controllers |
 | `js/tale.js` | The story trail: goals, gold light, short scenes, what people say |
 | `js/onepet.js` | Only one pet follows you at a time |
 | `js/critters.js` | Six magic creatures that help you |

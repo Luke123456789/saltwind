@@ -64,7 +64,8 @@ function gridH(l, x, z) {
 function groundAt(x, z) { let h = -9; for (const l of LANDS) if (Math.abs(x - l.x) < l.size / 2 && Math.abs(z - l.z) < l.size / 2) h = Math.max(h, gridH(l, x, z)); return h; }
 function landAt(x, z) { let best = null, bd = 1.15; for (const l of LANDS) { const d = dist2(x, z, l.x, l.z) / l.r; if (d < bd) { bd = d; best = l; } } return best; }
 const slopeAt = (x, z) => Math.hypot(groundAt(x + 1.2, z) - groundAt(x - 1.2, z), groundAt(x, z + 1.2) - groundAt(x, z - 1.2)) / 2.4;
-const waveY = (x, z, t) => Math.sin(x * .07 + t * .9) * .16 + Math.sin(z * .09 - t * 1.1 + x * .03) * .14;
+const WXS = { sea: 0 }; // how stormy the sea is, 0 to 1. Waves stay small close to land
+const waveY = (x, z, t) => (Math.sin(x * .07 + t * .9) * .16 + Math.sin(z * .09 - t * 1.1 + x * .03) * .14) * (WXS.sea > .01 ? 1 + 3.2 * WXS.sea * smooth(-1.2, -4, groundAt(x, z)) : 1);
 
 // ---------- geometry helpers: many coloured parts baked into one mesh ----------
 const WIND = { value: 0 }, HIDE = { value: 0 }; // HIDE: leaves nearer than this, in front of the hero, fade away
@@ -140,15 +141,20 @@ for (const l of LANDS) {
 const HT = 512, HSPAN = 1440, hdata = new Uint8Array(HT * HT * 4);
 for (let j = 0; j < HT; j++) for (let i = 0; i < HT; i++) { const h = groundAt((i + .5) / HT * HSPAN - HSPAN / 2, (j + .5) / HT * HSPAN - HSPAN / 2), k = (j * HT + i) * 4; hdata[k] = clamp((h + 9) / 12, 0, 1) * 255; hdata[k + 3] = 255; }
 const htex = new T.DataTexture(hdata, HT, HT); htex.minFilter = htex.magFilter = T.LinearFilter; htex.needsUpdate = true;
-const seaU = { uT: WIND, hmap: { value: htex }, sunDir: { value: new T.Vector3(0, 1, 0) }, light: { value: 1 }, fogC: { value: scene.fog.color }, sunC: { value: new T.Color() } };
-const sea = new T.Mesh(new T.PlaneGeometry(2600, 2600, 200, 200).rotateX(-Math.PI / 2), new T.ShaderMaterial({
+const seaU = { uT: WIND, hmap: { value: htex }, sunDir: { value: new T.Vector3(0, 1, 0) }, light: { value: 1 }, fogC: { value: scene.fog.color }, fogR: { value: new T.Vector2(90, 520) }, storm: { value: 0 }, sunC: { value: new T.Color() } };
+// Small squares near you for the waves. Far out, where the mist hides it, a few big ones are enough.
+const seaG = new T.PlaneGeometry(1144, 1144, 88, 88).rotateX(-Math.PI / 2); { const a = seaG.attributes.position, out = v => Math.abs(v) > 571 ? Math.sign(v) * 1300 : Math.abs(v) > 558 ? Math.sign(v) * 800 : v; for (let i = 0; i < a.count; i++) a.setXYZ(i, out(a.getX(i)), 0, out(a.getZ(i))); }
+const sea = new T.Mesh(seaG, new T.ShaderMaterial({
   uniforms: seaU, transparent: true,
-  vertexShader: `uniform float uT; varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position,1.);
-    p.y += sin(p.x*.07+uT*.9)*.16 + sin(p.z*.09-uT*1.1+p.x*.03)*.14; w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
-  fragmentShader: `uniform float uT, light; uniform sampler2D hmap; uniform vec3 sunDir, fogC, sunC; varying vec3 w;
+  vertexShader: `uniform float uT, storm; uniform sampler2D hmap; varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position,1.); float d = 9.; vec2 uv = p.xz/${HSPAN}. + .5; if(storm>.01&&uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.) d = 9. - texture2D(hmap, uv).r*12.;
+    p.y += (sin(p.x*.07+uT*.9)*.16 + sin(p.z*.09-uT*1.1+p.x*.03)*.14) * (1. + 3.2*storm*smoothstep(1.2, 4., d)); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
+  fragmentShader: `uniform float uT, light; uniform sampler2D hmap; uniform vec3 sunDir, fogC, sunC; uniform vec2 fogR; varying vec3 w;
     float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5); }
     float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
     void main(){
+      float far = distance(cameraPosition, w), f = smoothstep(fogR.x, fogR.y, far); if(f > .995){ gl_FragColor = vec4(fogC, 1.);
+      #include <colorspace_fragment>
+      return; }
       vec2 uv = w.xz/${HSPAN}. + .5; float d = 9.;
       if(uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.) d = 9. - texture2D(hmap, uv).r*12.;
       float a = n2(w.xz*.35 + uT*.35), b = n2(w.xz*.35 - uT*.28 + 40.);
@@ -161,7 +167,7 @@ const sea = new T.Mesh(new T.PlaneGeometry(2600, 2600, 200, 200).rotateX(-Math.P
       foam = max(foam, smoothstep(.80,.86, n2(w.xz*vec2(.5,1.1)+uT*.3)*n2(w.xz*vec2(.8,.4)-uT*.2+7.)*1.7) * .22);
       c = mix(c, vec3(.96,1.,.98)*(.3+.75*light), foam);
       float al = mix(.5, .96, smoothstep(0.,3.5,d)); al = max(al, foam*.9);
-      float f = smoothstep(90., 520., distance(cameraPosition, w)); gl_FragColor = vec4(mix(c, fogC, f), max(al, f));
+      gl_FragColor = vec4(mix(c, fogC, f), max(al, f));
       #include <colorspace_fragment>
     }`,
 })); scene.add(sea);
@@ -183,7 +189,9 @@ const sky = new T.Mesh(new T.SphereGeometry(1100, 32, 20), new T.ShaderMaterial(
 })); sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
 const cloudMat = new T.MeshLambertMaterial({ color: 0xffffff, flatShading: true, fog: false, transparent: true, opacity: .92, emissive: 0x6f8794, emissiveIntensity: .6 });
 // Grass and flowers under a building are pushed out of sight, and put back if it is taken down.
-const COVER = [];
+const COVER = [], FARS = []; // FARS: [what, how far away it can still be seen]
+// Things too far away to see are not drawn.
+let farT = 0, farX = 0, farZ = 0; function stepFar(dt) { const c = camera.position; if ((farT -= dt) > 0 && Math.abs(c.x - farX) + Math.abs(c.z - farZ) < 12) return; farT = .25; farX = c.x; farZ = c.z; const f = scene.fog.far; for (const [im, d] of FARS) { const s = im.boundingSphere; im.visible = Math.hypot(s.center.x - c.x, s.center.z - c.z) - s.radius < Math.min(d, f); } }
 function mow(x, z, r, hit) { const cut = []; for (const im of COVER) { const c = im.boundingSphere; if (!c || Math.hypot(c.center.x - x, c.center.z - z) > c.radius + r) continue; const a = im.instanceMatrix.array; let n = 0; for (let i = 0; i < im.count; i++) { const q = i * 16; if (a[q + 13] > -40 && Math.abs(a[q + 12] - x) < r && Math.abs(a[q + 14] - z) < r && hit(a[q + 12], a[q + 14])) { a[q + 13] -= 90; cut.push([im, i]); n++; } } if (n) im.instanceMatrix.needsUpdate = true; } return cut; }
 function unmow(cut) { for (const [im, i] of cut || []) { im.instanceMatrix.array[i * 16 + 13] += 90; im.instanceMatrix.needsUpdate = true; } }
 const clouds = new T.InstancedMesh(ico1, cloudMat, 90); clouds.frustumCulled = false; scene.add(clouds);
@@ -253,15 +261,15 @@ LANDS.forEach((l, li) => {
       if (d.r) n.sol = addSolid(x, z, d.r * s, n);
       setInst(im, k++, x, n.y, z, n.ry, s); nodes.push(n);
     }
-    im.count = k; im.computeBoundingSphere(); scene.add(im);
+    im.count = k; im.computeBoundingSphere(); scene.add(im); FARS.push([im, d.hp > 1 ? 520 : 190]);
   }
   // Ground cover: only for looks
   const cover = { green: ['#8ccb52', 1700, '#ffe27a'], frost: ['#c9d9e4', 260, '#9fc3dd'], murk: ['#7d9a4e', 1000, '#c08bd8'], sun: ['#c9b163', 380, '#e88f5a'], ember: ['#7a4a40', 240, '#ff8a4a'] }[l.biome];
   const tuft = bake([...[0, 1, 2].map(i => [cone(.07, .5 + i * .09, 3), cover[0], Math.cos(i * 2.1) * .13, .24, Math.sin(i * 2.1) * .13, Math.sin(i * 2) * .3, 0, Math.cos(i * 2) * .3])]);
   const flower = bake([[cyl(.02, .02, .4, 3), '#6aa444', 0, .2, 0], [ico, cover[2], 0, .43, 0, 0, 0, 0, .1, .07, .1]]);
   for (const [g, c] of [[tuft, cover[1]], [flower, cover[1] / 5 | 0]]) {
-    const want = Math.max(20, c * (l.islet ? .06 : l.own ? .4 : 1) | 0), im = new T.InstancedMesh(g, swayMat, want); COVER.push(im); im.receiveShadow = true; let k = 0;
-    for (let t = 0; k < want && t < want * 6; t++) { const a = r() * 6.283, rr = Math.sqrt(r()) * l.r, x = l.x + Math.cos(a) * rr, z = l.z + Math.sin(a) * rr, y = groundAt(x, z); if (y < 1.5 || slopeAt(x, z) > .7 || (l.id === 'green' && dist2(x, z, 0, 28) < 11) || (l.id === 'ember' && dist2(x, z, l.x, l.z) < 42)) continue; setInst(im, k++, x, y - .03, z, r() * 6.28, .8 + r() * .9); }
-    im.count = k; im.computeBoundingSphere(); scene.add(im);
+    const want = Math.max(20, c * (l.islet ? .06 : l.own ? .4 : 1) | 0), spot = new Map(); let k = 0; // kept in squares, so that only the grass near you is drawn
+    for (let t = 0; k < want && t < want * 6; t++) { const a = r() * 6.283, rr = Math.sqrt(r()) * l.r, x = l.x + Math.cos(a) * rr, z = l.z + Math.sin(a) * rr, y = groundAt(x, z); if (y < 1.5 || slopeAt(x, z) > .7 || (l.id === 'green' && dist2(x, z, 0, 28) < 11) || (l.id === 'ember' && dist2(x, z, l.x, l.z) < 42)) continue; k++; const q = Math.floor(x / 48) + ',' + Math.floor(z / 48); (spot.get(q) || spot.set(q, []).get(q)).push([x, y - .03, z, r() * 6.28, .8 + r() * .9]); }
+    for (const L of spot.values()) { const im = new T.InstancedMesh(g, swayMat, L.length); im.receiveShadow = true; L.forEach((p, i) => setInst(im, i, ...p)); im.computeBoundingSphere(); COVER.push(im); FARS.push([im, 105]); scene.add(im); }
   }
 });
