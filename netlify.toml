@@ -1,6 +1,6 @@
 # Plain files. The build only copies the game, so that the function and its library are not served as pages.
 [build]
-  command = "rm -rf dist && mkdir dist && cp -r index.html players.html img js dist/"
+  command = "rm -rf dist && mkdir dist && cp -r index.html players.html img js dist/ && V=$(date +%s) && echo $V > dist/version.txt && sed -i -e \"s/data-version=.DEV./data-version=$V/\" -e \"s#src=.js/\\([a-z]*\\).js.>#src=js/\\1.js?v=$V>#g\" dist/index.html"
   publish = "dist"
 
 # The players' page should not show up in Google.
