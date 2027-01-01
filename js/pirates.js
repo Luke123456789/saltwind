@@ -45,7 +45,7 @@ function hitShip(sh) { for (const s of SHIPS) if (['sail', 'hunt', 'stuck'].incl
 const boatGuns = b => b.k === 'big' || b.k !== 'row' && !!S.own.cannon;
 const boatShot = () => W().kind ? S.weapon : Object.keys(WEAPONS).filter(k => WEAPONS[k].kind && S.own[k]).sort((a, b) => WEAPONS[b].dmg - WEAPONS[a].dmg)[0] || null;
 function shootFromBoat() {
-  const k = boatShot(); if (!k) { H.fire = 1.5; return toast(H.boat.k === 'row' ? 'This boat is too small for cannons. Get a bow or a staff to shoot from it' : 'Make a bow to shoot from here, or ship cannons at a forge'); }
+  const k = boatShot(); if (!k) { H.fire = 1.5; return toast('To shoot from a boat, make a Hunting bow at a forge: 8 wood, 3 hide and 1 copper bar' + (H.boat.k === 'row' ? '' : '. Or make ship cannons')); }
   const was = S.weapon, yaw = H.yaw; S.weapon = k; H.fire = (W().time || .46) * 1.25; H.aim = aim(38, .45); H.calm = 0; loose(); S.weapon = was; H.yaw = yaw; H.cast = .25;
 }
 function fireCannons() {

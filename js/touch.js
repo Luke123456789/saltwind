@@ -8,7 +8,7 @@ const say = t => { if (!touch || !t) return t; for (const [a, b] of SAY) t = t.r
 
 const key = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true }));
 const PADS = { // [label, what it does, size]
-  walk: [['Sword', 'hit', 1], ['Jump', 'Space'], ['Dodge', 'KeyQ']], boat: [['Fire', 'hit', 1]], bow: [['Shoot', 'hit', 1]], row: [], siege: [['Fire', 'hit', 1]], cart: [['Jump', 'Space', 1]], ride: [['Fire', 'hit', 1], ['Up', 'Space'], ['Down', 'ShiftLeft']], build: [['Place', 'place', 1], ['Turn', 'KeyR'], ['Stop', 'KeyB'], ['Take down', 'KeyX']],
+  walk: [['Sword', 'hit', 1], ['Jump', 'Space'], ['Dodge', 'KeyQ']], boat: [['Fire', 'hit', 1]], bow: [['Shoot', 'hit', 1]], row: [['No bow yet', 'hit', 1]], siege: [['Fire', 'hit', 1]], cart: [['Jump', 'Space', 1]], ride: [['Fire', 'hit', 1], ['Up', 'Space'], ['Down', 'ShiftLeft']], build: [['Place', 'place', 1], ['Turn', 'KeyR'], ['Stop', 'KeyB'], ['Take down', 'KeyX']],
 };
 const PAD_WORDS = { bow: 'Bow', staff: 'Staff' };
 function drawPad() { const m = RD.on ? 'cart' : building ? 'build' : H.siege ? 'siege' : H.ride ? 'ride' : H.boat ? (boatGuns(H.boat) ? 'boat' : boatShot() ? 'bow' : 'row') : 'walk', word = m === 'walk' ? PAD_WORDS[W().kind] || 'Sword' : '', id = m + word; if (id === padMode) return; padMode = id; letGo(); keys.ShiftLeft = 0; $('pad').className = m; $('pad').innerHTML = PADS[m].map(([t, a, big], i) => `<button class="pb${big ? ' big' : ''} p${i}" data-pad="${a}">${big && word ? word : t}</button>`).join(''); }
