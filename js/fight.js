@@ -6,7 +6,7 @@ const HATES = {}, SHRUGS = {}, setEl = (hate, shrug, list) => { for (const k of 
 setEl('fire', 'ice', 'fwolf golem jarl mum_frost'); setEl('ice', 'fire', 'imp hound dragon whelp mum_golden wyrmking'); setEl('zap', '', 'jelly serpent squidlet inkheart crablet gemback captain'); setEl('fire', '', 'spore mother wisp spiderling broodmother mummy pharaoh toadling croak'); setEl('ice', '', 'scorpion colossus bat gloombat'); setEl('zap', '', 'skeleton boneking shade shadeling shadowme'); setEl('fire', 'zap', 'mum_storm');
 const ELN = { fire: ['fire', '#ff8a2a', '🔥'], ice: ['ice', '#9fe8ff', '❄️'], zap: ['lightning', '#fff27a', '⚡'] }, FXEL = { burn: 'fire', slow: 'ice' };
 const HIT = { el: null, brk: 0, sp: 0, my: 0 }, withHit = (o, fn) => { const was = { ...HIT }; Object.assign(HIT, { el: null, brk: 0, sp: 0, my: 0 }, o); try { return fn(); } finally { Object.assign(HIT, was); } };
-const weaponEl = () => FXEL[S.ench[S.weapon] || W().fx] || (S.weapon === 'myth' ? mythEl() : S.weapon === 'sky' ? 'zap' : S.weapon === 'drake' ? 'fire' : null);
+const weaponEl = () => FXEL[S.ench[S.weapon] || W().fx] || W().el || (S.weapon === 'myth' ? mythEl() : S.weapon === 'sky' ? 'zap' : S.weapon === 'drake' ? 'fire' : null);
 
 // ---------- shields and weak spots ----------
 const SHIELDY = { goblin: 4, shadeling: 4, skeleton: 4, pirate: 3 }, spotM = new T.MeshBasicMaterial({ color: '#ffe95a', transparent: true, opacity: .9, depthTest: false, depthWrite: false, toneMapped: false });
