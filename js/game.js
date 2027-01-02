@@ -30,7 +30,7 @@ const H = { x: 0, y: 5, z: 40, vy: 0, yaw: PI, sp: 0, ground: true, atk: -1, hit
 const cam = { yaw: 0, pitch: .28, dist: 7.5, shake: 0 };
 let plotNow = null, craftCat = 'smelt', mode = 'title', panel = null, clock = 0, building = null, bRot = 0, bossNow = null, lastLand = null, near = null, slow = 0;
 const maxHp = () => 100 + 20 * CHAMPS.filter(c => S.flags['x_' + c[0]]).length + (S.flags.heart ? 20 : 0) + (S.flags.x_captain ? 20 : 0) + 20 * CAVEBOSS.filter(b => S.flags['x_' + b]).length, maxMp = () => 60 + 10 * S.spells.length + (S.flags.star ? 30 : 0) + (S.fate && S.fate.ring && S.fate.ring.done && !S.fate.ring.o ? 20 : 0);
-const W = () => WEAPONS[S.weapon], power = () => W().dmg * (1 + .2 * (S.up[S.weapon] || 0)) * (S.buffs.strong > 0 ? 1.5 : 1), cutAll = () => Math.min(.8, ARMOURS[S.armour].cut + .04 * (S.up['a_' + S.armour] || 0) + (W().kind ? 0 : SHIELDS[S.shield].cut)), toolLvl = k => S.own[k + '2'] ? 2 : S.own[k + '1'] ? 1 : 0;
+const W = () => WEAPONS[S.weapon], power = () => W().dmg * (1 + .2 * (S.up[S.weapon] || 0)) * (S.buffs.strong > 0 ? 1.5 : 1), cutAll = () => Math.min(.8, ARMOURS[S.armour].cut + .04 * (S.up['a_' + S.armour] || 0) + (W().kind ? 0 : SHIELDS[S.shield].cut)), toolLvl = k => S.own[k + '2'] || S.own[k + '3'] ? 2 : S.own[k + '1'] ? 1 : 0;
 const have = c => Object.entries(c).every(([k, n]) => (S.inv[k] || 0) >= n), pay = c => { for (const k in c) S.inv[k] -= c[k]; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

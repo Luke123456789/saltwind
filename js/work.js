@@ -34,22 +34,36 @@ function poseJob(P, { kind, t: k }) {
 }
 
 // Tools. Level 0 is the old stone set from Tobin.
-const METAL = { axe: ['#a5a096', '#e08a52', '#b9d8cc'], pick: ['#a5a096', '#e08a52', '#9fdcff'], hoe: ['#a5a096'], hammer: ['#8b9099'], spade: ['#8b9099'] };
+// The axe and pickaxe look like what they are made from: stone, copper, bogsilver, frost and gems. Each one is [solid parts, glowing parts].
+// t is the top of the handle. An axe cuts towards +x. A pickaxe points both ways along x.
+const both = f => [1, -1].flatMap(f), TOOLLOOK = {
+  axe: [
+    t => [[[cyl(.036, .046, 1.2, 5), '#7a5a3c', 0, t - .6, 0], [ico, '#8f8a80', .17, t - .15, 0, .3, .2, 0, .2, .2, .085], [ico, '#a5a096', .27, t - .15, 0, 0, .5, .3, .13, .21, .055], [ico, '#7d786f', -.07, t - .14, 0, 1, 0, 0, .1, .1, .08], ...[-.09, 0, .09].map((y, i) => [box, '#d8c49a', .01, t - .14 + y, 0, 0, 0, i % 2 ? .5 : -.5, .17, .035, .15])]],
+    t => [[[cyl(.036, .042, 1.2, 6), '#8a5f3c', 0, t - .6, 0], ...[0, 1, 2].map(i => [cyl(.05, .05, .05, 6), '#5b3d28', 0, t - 1.08 + i * .09, 0]), [box, '#a85a30', 0, t - .14, 0, 0, 0, 0, .13, .22, .13], [box, '#d9824a', .14, t - .14, 0, 0, 0, 0, .2, .17, .07], [cyl(.24, .24, .06, 3), '#e08a52', .25, t - .14, 0, PI / 2, PI / 6, 0], [box, '#ffc49a', .375, t - .14, 0, 0, 0, 0, .03, .4, .03], [box, '#d9824a', -.12, t - .14, 0, 0, 0, 0, .13, .13, .1], [ico, '#ffc49a', 0, t - .09, .07, 0, 0, 0, .025], [ico, '#ffc49a', 0, t - .19, .07, 0, 0, 0, .025]]],
+    t => [[[cyl(.034, .042, 1.2, 6), '#4a4238', 0, t - .6, 0], ...[0, 1, 2, 3].map(i => [cyl(.046, .046, .03, 6), '#8fb5a6', 0, t - 1.1 + i * .08, 0]), [box, '#6f9486', 0, t - .14, 0, 0, 0, 0, .12, .26, .12], [box, '#a9cfc0', .13, t - .14, 0, 0, 0, 0, .18, .14, .06], ...[-3, -2, -1, 0, 1, 2, 3].map(i => [box, i % 2 ? '#cfe6dc' : '#b9d8cc', .31 - i * i * .021, t - .14 + i * .085, 0, 0, 0, i * .36, .2 - Math.abs(i) * .035, .135, .045]), [cone(.05, .3, 4), '#a9cfc0', -.19, t - .14, 0, 0, 0, PI / 2], [cone(.045, .2, 4), '#cfe6dc', 0, t + .1, 0]], [[octa, '#7be8b0', 0, t - .14, .075, 0, 0, 0, .04, .07, .02], [octa, '#7be8b0', 0, t - .14, -.075, 0, 0, 0, .04, .07, .02], [box, '#a8ffd6', .19, t - .14, 0, 0, 0, 0, .13, .025, .07]]],
+  ],
+  pick: [
+    t => [[[cyl(.036, .046, 1.2, 5), '#7a5a3c', 0, t - .6, 0], ...both(s => [[ico, '#8f8a80', .16 * s, t - .12, 0, 0, s, 0, .17, .085, .08], [cone(.065, .3, 4), '#a5a096', .36 * s, t - .17, 0, 0, 0, -1.9 * s]]), ...[-.05, .05].map((x, i) => [box, '#d8c49a', x, t - .12, 0, 0, 0, i ? .5 : -.5, .035, .22, .19])]],
+    t => [[[cyl(.036, .042, 1.2, 6), '#8a5f3c', 0, t - .6, 0], ...[0, 1, 2].map(i => [cyl(.05, .05, .05, 6), '#5b3d28', 0, t - 1.08 + i * .09, 0]), [box, '#a85a30', 0, t - .1, 0, 0, 0, 0, .17, .17, .14], ...both(s => [[box, '#d9824a', .17 * s, t - .1, 0, 0, 0, -.14 * s, .24, .1, .1], [cone(.066, .36, 4), '#e08a52', .42 * s, t - .17, 0, 0, 0, -1.85 * s], [ico, '#ffc49a', .05 * s, t - .1, .075, 0, 0, 0, .025]])]],
+    t => [[[cyl(.034, .042, 1.2, 6), '#6a7f95', 0, t - .6, 0], ...[0, 1, 2, 3].map(i => [cyl(.046, .046, .03, 6), '#dff4ff', 0, t - 1.1 + i * .08, 0]), [box, '#5f93bd', 0, t - .1, 0, 0, 0, 0, .18, .19, .15], ...both(s => [[box, '#8fc4ea', .17 * s, t - .1, 0, 0, 0, -.16 * s, .22, .11, .1], [octa, '#bdeaff', .1 * s, t + .03, 0, 0, 0, -.45 * s, .045, .15, .045]])], [...both(s => [[octa, '#9fdcff', .41 * s, t - .16, 0, 0, 0, -1.85 * s, .07, .27, .07], [octa, '#e6fbff', .3 * s, t - .05, .01, 0, 0, -1.1 * s, .035, .11, .035]]), [octa, '#e6fbff', 0, t - .1, .09, 0, 0, 0, .05, .08, .03]]],
+    t => [[[cyl(.034, .044, 1.2, 6), '#2f2a3a', 0, t - .6, 0], ...[0, 1, 2, 3].map(i => [cyl(.047, .047, .03, 8), '#ffd257', 0, t - 1.1 + i * .08, 0]), [box, '#ffd257', 0, t - .1, 0, 0, 0, 0, .2, .21, .16], [cyl(.06, .09, .07, 6), '#e8a92e', 0, t + .03, 0], ...both(s => [[box, '#e8a92e', .19 * s, t - .1, 0, 0, 0, -.16 * s, .2, .13, .12]])], [[octa, '#ff4a62', .42, t - .17, 0, 0, 0, -1.85, .085, .29, .085], [octa, '#3fd67a', -.42, t - .17, 0, 0, 0, 1.85, .085, .29, .085], [octa, '#5affc0', 0, t - .1, .09, 0, 0, 0, .06, .08, .03], [octa, '#5affc0', 0, t - .1, -.09, 0, 0, 0, .06, .08, .03], [octa, '#ffffff', 0, t + .13, 0, 0, 0, 0, .05, .09, .05]]],
+  ],
+}, toolLook = k => k === 'pick' && S.own.pick3 ? 3 : toolLvl(k);
+const METAL = { hoe: ['#a5a096'], hammer: ['#8b9099'], spade: ['#8b9099'] };
 function toolModel(kind, lvl) {
-  const c = METAL[kind][lvl] || METAL[kind][0], L = kind === 'hammer' ? .62 : 1.2, y0 = kind === 'hammer' ? -.1 : -.18, top = y0 + L, wood = [cyl(.036, .044, L, 6), '#7a5a3c', 0, y0 + L / 2, 0], tie = lvl ? '#5b3d28' : '#d8c49a';
+  const hold = m => { m.position.set(0, -.6, .04); m.rotation.set(kind === 'hammer' ? 1.75 : 2.25, kind === 'axe' ? 0 : -PI / 2, 0); return m; }; if (TOOLLOOK[kind]) { const [solid, glow] = (TOOLLOOK[kind][lvl] || TOOLLOOK[kind][0])(1.02), m = mesh(solid); if (glow) m.add(mesh(glow, glowMat)); return hold(m); }
+  const c = METAL[kind][lvl] || METAL[kind][0], L = kind === 'hammer' ? .62 : 1.2, y0 = kind === 'hammer' ? -.1 : -.18, top = y0 + L, wood = [cyl(.036, .044, L, 6), '#7a5a3c', 0, y0 + L / 2, 0];
   const m = mesh({
-    axe: [wood, [box, tie, 0, top - .14, 0, 0, 0, 0, .1, .12, .1], [box, c, .13, top - .14, 0, 0, 0, 0, .24, .2, .07], [cyl(.2, .27, .055, 3), c, .27, top - .14, 0, PI / 2, PI / 6, 0], [box, c, -.1, top - .14, 0, 0, 0, 0, .12, .14, .08]],
-    pick: [wood, [box, tie, 0, top - .1, 0, 0, 0, 0, .12, .13, .12], [cone(.075, .5, 4), c, .29, top - .13, 0, 0, 0, -1.85], [cone(.075, .5, 4), c, -.29, top - .13, 0, 0, 0, 1.85], [box, c, 0, top - .09, 0, 0, 0, 0, .26, .13, .11]],
     hoe: [wood, [box, c, .15, top - .06, 0, 0, 0, -.35, .32, .05, .2]],
     spade: [wood, [box, c, 0, top + .1, 0, 0, 0, 0, .28, .34, .05], [cone(.14, .16, 4), c, 0, top + .34, 0, 0, PI / 4, 0, 1.35, 1, .3]],
     hammer: [wood, [box, c, 0, top - .02, 0, 0, 0, 0, .34, .16, .16]],
   }[kind]);
-  m.position.set(0, -.6, .04); m.rotation.set(kind === 'hammer' ? 1.75 : 2.25, kind === 'axe' ? 0 : -PI / 2, 0); return m;
+  return hold(m);
 }
 const cropInHand = { wheat: '#f0cf6a', carrot: '#f08a35', pumpkin: '#ee8a2f', herb: '#5fc06a' };
 function showTool() {
-  const j = H.job, kind = j && ({ chop: 'axe', mine: 'pick', hammer: 'hammer', dig: 'hoe', spade: 'spade', mend: 'hammer' }[j.kind] || ''), key = !j ? '' : kind ? kind + toolLvl(kind) : j.crop && j.done ? 'c' + j.crop : 'bare';
-  if (key !== toolKey) { if (heroTool) hero.armR.remove(heroTool); heroTool = !j || key === 'bare' ? null : kind ? toolModel(kind, toolLvl(kind)) : mesh([[ico, cropInHand[j.crop] || '#ffffff', 0, -.7, .05, 0, 0, 0, .17], [cone(.07, .22, 4), '#58b04c', 0, -.88, .05, PI]]); if (heroTool) hero.armR.add(heroTool); toolKey = key; }
+  const j = H.job, kind = j && ({ chop: 'axe', mine: 'pick', hammer: 'hammer', dig: 'hoe', spade: 'spade', mend: 'hammer' }[j.kind] || ''), key = !j ? '' : kind ? kind + toolLook(kind) : j.crop && j.done ? 'c' + j.crop : 'bare';
+  if (key !== toolKey) { if (heroTool) hero.armR.remove(heroTool); heroTool = !j || key === 'bare' ? null : kind ? toolModel(kind, toolLook(kind)) : mesh([[ico, cropInHand[j.crop] || '#ffffff', 0, -.7, .05, 0, 0, 0, .17], [cone(.07, .22, 4), '#58b04c', 0, -.88, .05, PI]]); if (heroTool) hero.armR.add(heroTool); toolKey = key; }
   if (heroBlade) heroBlade.visible = !j; if (heroShield) heroShield.visible = !j;
 }
 
