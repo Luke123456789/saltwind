@@ -55,5 +55,5 @@ function tune(ms) {
   if (ms > 27) { Q.good = 0; if (!Q.stuck && px > .75) { if (!Q.from) { Q.from = px; Q.ms = ms; } set(Math.max(.75, px * .82)); return; } if (!Q.stuck && Q.from && ms > Q.ms * .9) { Q.stuck = true; set(Q.from); } Q.from = 0; if (R.shadowMap.type !== T.BasicShadowMap) plainShadows(); else if (R.shadowMap.autoUpdate) R.shadowMap.autoUpdate = false; return; }
   if (Q.from) { Q.from = 0; keepT('px', px.toFixed(2)); } if (ms < 18.5 && !Q.stuck && px < pxTop() - .04) { if (++Q.good >= 5) { Q.good = 0; Q.up = px; set(Math.min(pxTop(), px * 1.12)); } } else Q.good = 0;
 }
-function plainShadows() { R.shadowMap.type = T.BasicShadowMap; sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } litMat.needsUpdate = true; }
+function plainShadows() { R.shadowMap.type = T.BasicShadowMap; sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } litMat.needsUpdate = landMat.needsUpdate = true; }
 { const p = +keepT('px'); if (touch && p >= .75 && p <= 2) { px = Math.min(p, pxTop()); size(); } }

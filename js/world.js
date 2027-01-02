@@ -84,7 +84,7 @@ swayMat.onBeforeCompile = s => {
   float away = length(vViewPosition.xy) - vViewPosition.z * .12;
   if (vViewPosition.z < uHide && away < 2.4 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.98, 78.23))) * 43758.5) > smoothstep(1.5, 2.4, away) + smoothstep(uHide - .8, uHide, vViewPosition.z)) discard;`);
 };
-const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _p = new T.Vector3(), _s = new T.Vector3(), _c = new T.Color();
+const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _p = new T.Vector3(), _s = new T.Vector3(), _c = new T.Color(), _s2 = new T.Color();
 // part: [geometry, colour, x,y,z, rx,ry,rz, sx,sy,sz]
 function bake(parts) {
   const P = [], C = [], N = [];
@@ -101,6 +101,11 @@ function bake(parts) {
   return o;
 }
 const box = new T.BoxGeometry(1, 1, 1), ico = new T.IcosahedronGeometry(1, 0), ico1 = new T.IcosahedronGeometry(1, 1), octa = new T.OctahedronGeometry(1, 0);
+// A ball with an uneven, natural shape: for leaves and stones.
+const lump = (seed, k = .2, from = ico1) => { const g = from.clone(), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), q = 1 - k * .55 + k * hash2(Math.round(x * 50) * 7 + seed * 131, Math.round(y * 50) * 13 + Math.round(z * 50) * 29); a.setXYZ(i, x * q, y * q, z * q); } return g; };
+const lumps = [1, 2, 3, 4, 5].map(i => lump(i)), stone = [6, 7, 8].map(i => lump(i, .36)), chip = [1, 2, 3].map(i => lump(i, .2, ico)); // chips: fewer sides, for the small parts
+// A palm leaf: it goes up, then hangs down, with a fold along the middle.
+const frond = (() => { const P = [], n = 4, at2 = (k, s) => { const w = .5 * Math.sin(Math.PI * Math.min(1, .1 + k * .9)) * (1 - k * .2); return [s * w, .7 * k - 1.6 * k * k - Math.abs(s) * w * .3, k * 2.2]; }; for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const a = at2(i / n, 0), b = at2((i + 1) / n, 0), c = at2((i + .12) / n, s), d = at2(Math.min(1, (i + .95) / n), s); P.push(...(s > 0 ? [...a, ...c, ...b, ...b, ...c, ...d] : [...a, ...b, ...c, ...b, ...d, ...c])); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(P.map(() => 1), 3)); return g; })();
 const cyl = (a, b, h, n = 7) => new T.CylinderGeometry(a, b, h, n), cone = (r, h, n = 7) => new T.ConeGeometry(r, h, n), torus = (r, t, a = 16) => new T.TorusGeometry(r, t, 5, a);
 function mesh(parts, mat = litMat) { const m = new T.Mesh(bake(parts), mat); m.castShadow = mat !== glowMat; m.receiveShadow = mat !== glowMat; return m; }
 
@@ -119,39 +124,51 @@ const PAL = {
   ember: { sand: '#4a4047', low: '#5d4b4d', high: '#463a40', rock: '#332c33', top: '#6e3f38' },
 };
 for (const k in PAL) for (const c in PAL[k]) PAL[k][c] = new T.Color(PAL[k][c]);
+const landMat = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+landMat.onBeforeCompile = s => {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 sand; varying vec3 vSand, vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSand = sand; vW = position;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+  varying vec3 vSand, vW; float lh(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
+  float ln(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(lh(i), lh(i + vec2(1,0)), f.x), mix(lh(i + vec2(0,1)), lh(i + vec2(1,1)), f.x), f.y); }`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+  if(vW.y < 2.6){ float wob = ln(vW.xz*.4), e = vW.y - 1.1 - ln(vW.xz*.06)*.5 - (wob - .5)*.7 - (ln(vW.xz*1.9) - .5)*.16; vec3 sd = vSand*(.95 + .09*wob);
+  sd *= mix(.80, 1., smoothstep(.16, .52, vW.y + (wob - .5)*.25)); sd *= 1. - .10*smoothstep(-.22, 0., e);
+  diffuseColor.rgb = mix(sd, diffuseColor.rgb, smoothstep(0., clamp(length(vViewPosition)*.0022, .006, .2), e)); }
+  float pd = length(vW.xz - vec2(0., 28.)); if(pd < 12.){ pd += (ln(vW.xz*.7) - .5)*3.; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.597, .445, .195), .7*(1. - smoothstep(8.8, 9.3, pd))); }`);
+};
 for (const l of LANDS) {
-  const w = l.n + 1, P = [], C = [], p = PAL[l.biome], col = new T.Color();
+  const w = l.n + 1, P = [], C = [], D2 = [], p = PAL[l.biome], col = new T.Color(), cs = new T.Color();
   const tri = (i1, j1, i2, j2, i3, j3) => {
     const a = [[i1, j1], [i2, j2], [i3, j3]].map(([i, j]) => [l.x0 + i * l.cell, l.grid[j * w + i], l.z0 + j * l.cell]);
     const y = (a[0][1] + a[1][1] + a[2][1]) / 3; if (y < -8.6) return;
     const ux = a[1][0] - a[0][0], uy = a[1][1] - a[0][1], uz = a[1][2] - a[0][2], vx = a[2][0] - a[0][0], vy = a[2][1] - a[0][1], vz = a[2][2] - a[0][2];
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, up = ny / Math.hypot(nx, ny, nz), n = noise(a[0][0] * .06, a[0][2] * .06);
-    if (y < 1.1 + n * .5) col.copy(p.sand); else col.copy(p.low).lerp(p.high, n).lerp(p.top, smooth(8, 18, y) * .8);
-    if (up < .84 && y > .8) col.lerp(p.rock, smooth(.84, .72, up));
-    if (l.id === 'green' && Math.abs(dist2(a[0][0], a[0][2], 0, 28)) < 9) col.lerp(_c.set('#cbb27a'), .7);
+    cs.copy(p.sand); col.copy(p.low).lerp(p.high, n).lerp(p.top, smooth(8, 18, y) * .8);
+    if (up < .84 && y > .8) { const k = smooth(.84, .72, up); col.lerp(p.rock, k); cs.lerp(p.rock, k); }
     col.offsetHSL(0, 0, (hash2(i1 * 3 + i2, j1 * 5 + j3) - .5) * .035);
-    for (const q of a) { P.push(...q); C.push(col.r, col.g, col.b); }
+    for (const q of a) { P.push(...q); C.push(col.r, col.g, col.b); D2.push(cs.r, cs.g, cs.b); }
   };
   for (let j = 0; j < l.n; j++) for (let i = 0; i < l.n; i++) { tri(i, j, i, j + 1, i + 1, j); tri(i, j + 1, i + 1, j + 1, i + 1, j); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
-  const m = new T.Mesh(g, litMat); m.receiveShadow = true; scene.add(m);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setAttribute('sand', new T.Float32BufferAttribute(D2, 3)); g.computeVertexNormals();
+  const m = new T.Mesh(g, landMat); m.receiveShadow = true; scene.add(m);
 }
 
 // ---------- sea ----------
 const HT = 512, HSPAN = 1440, hdata = new Uint8Array(HT * HT * 4);
 for (let j = 0; j < HT; j++) for (let i = 0; i < HT; i++) { const h = groundAt((i + .5) / HT * HSPAN - HSPAN / 2, (j + .5) / HT * HSPAN - HSPAN / 2), k = (j * HT + i) * 4; hdata[k] = clamp((h + 9) / 12, 0, 1) * 255; hdata[k + 3] = 255; }
 const htex = new T.DataTexture(hdata, HT, HT); htex.minFilter = htex.magFilter = T.LinearFilter; htex.needsUpdate = true;
-const seaU = { uT: WIND, hmap: { value: htex }, sunDir: { value: new T.Vector3(0, 1, 0) }, light: { value: 1 }, fogC: { value: scene.fog.color }, fogR: { value: new T.Vector2(90, 520) }, storm: { value: 0 }, sunC: { value: new T.Color() } };
+const seaU = { uT: WIND, hmap: { value: htex }, sunDir: { value: new T.Vector3(0, 1, 0) }, light: { value: 1 }, fogC: { value: scene.fog.color }, fogR: { value: new T.Vector2(90, 520) }, storm: { value: 0 }, sunC: { value: new T.Color() }, boat: { value: new T.Vector4(0, 0, 0, 1) }, boatS: { value: new T.Vector2() } };
 // Small squares near you for the waves. Far out, where the mist hides it, a few big ones are enough.
 const seaG = new T.PlaneGeometry(1144, 1144, 88, 88).rotateX(-Math.PI / 2); { const a = seaG.attributes.position, out = v => Math.abs(v) > 571 ? Math.sign(v) * 1300 : Math.abs(v) > 558 ? Math.sign(v) * 800 : v; for (let i = 0; i < a.count; i++) a.setXYZ(i, out(a.getX(i)), 0, out(a.getZ(i))); }
 const sea = new T.Mesh(seaG, new T.ShaderMaterial({
   uniforms: seaU, transparent: true,
   vertexShader: `uniform float uT, storm; uniform sampler2D hmap; varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position,1.); float d = 9.; vec2 uv = p.xz/${HSPAN}. + .5; if(storm>.01&&uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.) d = 9. - texture2D(hmap, uv).r*12.;
     p.y += (sin(p.x*.07+uT*.9)*.16 + sin(p.z*.09-uT*1.1+p.x*.03)*.14) * (1. + 3.2*storm*smoothstep(1.2, 4., d)); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
-  fragmentShader: `uniform float uT, light; uniform sampler2D hmap; uniform vec3 sunDir, fogC, sunC; uniform vec2 fogR; varying vec3 w;
+  fragmentShader: `uniform float uT, light; uniform sampler2D hmap; uniform vec3 sunDir, fogC, sunC; uniform vec2 fogR, boatS; uniform vec4 boat; varying vec3 w;
     float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5); }
     float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
     void main(){
+      if(boatS.x > 0.){ vec2 q = w.xz - boat.xy; q = vec2(q.x*boat.w - q.y*boat.z, q.x*boat.z + q.y*boat.w); float z = q.y/boatS.x; if(abs(z) < .5){ float hw = z < -.25 ? mix(.62, .95, (z + .5)*4.) : z < .05 ? mix(.95, 1., (z + .25)/.3) : z < .3 ? mix(1., .72, (z - .05)*4.) : mix(.72, .06, (z - .3)*5.); if(abs(q.x) < boatS.y*.487*hw) discard; } } // no water inside the boat
       float far = distance(cameraPosition, w), f = smoothstep(fogR.x, fogR.y, far); if(f > .995){ gl_FragColor = vec4(fogC, 1.);
       #include <colorspace_fragment>
       return; }
@@ -159,12 +176,14 @@ const sea = new T.Mesh(seaG, new T.ShaderMaterial({
       if(uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.) d = 9. - texture2D(hmap, uv).r*12.;
       float a = n2(w.xz*.35 + uT*.35), b = n2(w.xz*.35 - uT*.28 + 40.);
       vec3 n = normalize(vec3((a-.5)*.55 + (n2(w.xz*1.1+uT*.7)-.5)*.3, 1., (b-.5)*.55 + (n2(w.xz*1.1-uT*.6+9.)-.5)*.3));
+      if(far < 32.) n = normalize(n + smoothstep(32., 8., far)*.9*vec3(n2(w.xz*2.7 + uT*.9) - .5, 0., n2(w.xz*2.7 - uT*.8 + 17.) - .5)*.34);
       vec3 v = normalize(cameraPosition - w); float fr = pow(1. - max(dot(v, n), 0.), 3.);
-      vec3 c = mix(vec3(.20,.78,.72), vec3(.03,.36,.50), smoothstep(0.,5.,d)); c = mix(c, vec3(.02,.24,.40), smoothstep(5.,9.,d));
+      vec3 c = mix(vec3(.20,.62,.58), vec3(.035,.30,.42), smoothstep(0.,4.5,d)); c = mix(c, vec3(.018,.185,.32), smoothstep(4.,9.,d));
       c *= .35 + .75*light; c = mix(c, fogC, fr*.55);
-      float sp = pow(max(dot(reflect(-sunDir, n), v), 0.), 90.); c += sunC * sp * .9;
-      float ring = sin(d*5. - uT*1.3 + a*3.); float foam = smoothstep(.75,.0,d) * smoothstep(.1,.75, ring*.5+.5 + (.35-d)*.9);
-      foam = max(foam, smoothstep(.80,.86, n2(w.xz*vec2(.5,1.1)+uT*.3)*n2(w.xz*vec2(.8,.4)-uT*.2+7.)*1.7) * .22);
+      float sp = pow(max(dot(reflect(-sunDir, n), v), 0.), 160.); c += sunC * sp * .4;
+      float foam = 0.; if(d < 2.3 || far < 130.){ float lace = n2(w.xz*2.3 + a*2.5 + b) * .8 + b*.2, in1 = d + (a - .5)*.35, sw = .5 + .5*sin(uT*.8 + b*2.5);
+      foam = smoothstep(.20 + .16*sw, .02, in1) * smoothstep(.16, .5, lace + .22); foam = max(foam, smoothstep(.13, .0, abs(in1 - .62 - .22*sw)) * smoothstep(.40, .62, lace) * .8); foam = max(foam, smoothstep(.16, .0, abs(in1 - 1.35 - .3*sw)) * smoothstep(.50, .70, lace) * .5);
+      foam = max(foam, smoothstep(.62,.80, n2(w.xz*vec2(.30,.62)+uT*.2)*(.45 + .75*a)) * smoothstep(.38,.62,lace) * smoothstep(1.,3.,d) * .30 * smoothstep(130., 90., far)); }
       c = mix(c, vec3(.96,1.,.98)*(.3+.75*light), foam);
       float al = mix(.5, .96, smoothstep(0.,3.5,d)); al = max(al, foam*.9);
       gl_FragColor = vec4(mix(c, fogC, f), max(al, f));
@@ -187,15 +206,15 @@ const sky = new T.Mesh(new T.SphereGeometry(1100, 32, 20), new T.ShaderMaterial(
       #include <colorspace_fragment>
     }`,
 })); sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
-const cloudMat = new T.MeshLambertMaterial({ color: 0xffffff, flatShading: true, fog: false, transparent: true, opacity: .92, emissive: 0x6f8794, emissiveIntensity: .6 });
+const cloudMat = new T.MeshLambertMaterial({ color: 0xffffff, fog: false, emissive: 0xa9bccd, emissiveIntensity: .6 });
 // Grass and flowers under a building are pushed out of sight, and put back if it is taken down.
 const COVER = [], FARS = []; // FARS: [what, how far away it can still be seen]
 // Things too far away to see are not drawn.
 let farT = 0, farX = 0, farZ = 0; function stepFar(dt) { const c = camera.position; if ((farT -= dt) > 0 && Math.abs(c.x - farX) + Math.abs(c.z - farZ) < 12) return; farT = .25; farX = c.x; farZ = c.z; const f = scene.fog.far; for (const [im, d] of FARS) { const s = im.boundingSphere; im.visible = Math.hypot(s.center.x - c.x, s.center.z - c.z) - s.radius < Math.min(d, f); } }
 function mow(x, z, r, hit) { const cut = []; for (const im of COVER) { const c = im.boundingSphere; if (!c || Math.hypot(c.center.x - x, c.center.z - z) > c.radius + r) continue; const a = im.instanceMatrix.array; let n = 0; for (let i = 0; i < im.count; i++) { const q = i * 16; if (a[q + 13] > -40 && Math.abs(a[q + 12] - x) < r && Math.abs(a[q + 14] - z) < r && hit(a[q + 12], a[q + 14])) { a[q + 13] -= 90; cut.push([im, i]); n++; } } if (n) im.instanceMatrix.needsUpdate = true; } return cut; }
 function unmow(cut) { for (const [im, i] of cut || []) { im.instanceMatrix.array[i * 16 + 13] += 90; im.instanceMatrix.needsUpdate = true; } }
-const clouds = new T.InstancedMesh(ico1, cloudMat, 90); clouds.frustumCulled = false; scene.add(clouds);
-{ const r = rng(5); let k = 0; for (let c = 0; c < 18; c++) { const x = (r() - .5) * 1700, z = (r() - .5) * 1700, y = 120 + r() * 60; for (let p = 0; p < 5; p++) { const s = 12 + r() * 16; _m.compose(_p.set(x + (p - 2) * 17, y + r() * 5, z + r() * 14), _q.identity(), _s.set(s * 1.4, s * .5, s)); clouds.setMatrixAt(k++, _m); } } }
+const clouds = new T.InstancedMesh(new T.SphereGeometry(1, 8, 5), cloudMat, 162); clouds.frustumCulled = false; scene.add(clouds);
+{ const r = rng(5); let k = 0; for (let c = 0; c < 18; c++) { const x = (r() - .5) * 1700, z = (r() - .5) * 1700, y = 120 + r() * 60; for (let p = 0; p < 9; p++) { const u = (p - 4) / 4, top = 1 - u * u * .72, s = (13 + r() * 8) * (.45 + top * .75), h = s * .62; _m.compose(_p.set(x + u * 44 + (r() - .5) * 8, y + h * .55, z + (r() - .5) * 20), _q.identity(), _s.set(s * 1.25, h, s)); clouds.setMatrixAt(k++, _m); } } }
 
 const SKY = [ // hour, top, horizon, sun colour, sun power, ambient
   [0, '#0d1b3d', '#24406b', '#8fb2ff', .75, .75], [5, '#16284f', '#40557f', '#8fb2ff', .75, .75], [6.6, '#4a7ab5', '#ffb98a', '#ffc58a', 1.5, 1.0], [9, '#2f86c9', '#b5dcE6', '#fff0cf', 2.5, 1.35],
@@ -218,16 +237,16 @@ function setSky(hour, px, pz) {
 
 // ---------- things that grow ----------
 const trunk = '#7a5a3c';
-const oreNode = (gives, verb, r1, r2, a, b) => ({ gives, n: 2, hp: 4, r: .95, verb, geo: bake([[ico, r1, 0, .6, 0, .2, 1, 0, 1.05, 1.1, 1], [ico, r2, -.7, .3, .4, 0, 0, 0, .6], [octa, a, .5, .95, .55, .3, .4, 0, .32], [octa, b, -.2, 1.35, .5, 0, 1, 1, .28], [octa, a, .7, .5, -.4, 1, 0, 0, .3], [octa, b, -.65, .8, -.3, 1, 1, 0, .27], [octa, a, .05, .55, .95, 0, 1, 0, .22]]) });
+const oreNode = (gives, verb, r1, r2, a, b) => ({ gives, n: 2, hp: 4, r: .95, verb, geo: bake([[stone[1], r1, 0, .5, 0, 0, 1, 0, .98, .98, .92], [chip[1], r2, -.75, .25, .4, 0, 0, 0, .65, .55, .62], [octa, a, .5, .95, .55, .3, .4, 0, .32], [octa, b, -.2, 1.35, .5, 0, 1, 1, .28], [octa, a, .7, .5, -.4, 1, 0, 0, .3], [octa, b, -.65, .8, -.3, 1, 1, 0, .27], [octa, a, .05, .55, .95, 0, 1, 0, .22]]) });
 const NODES = {
-  oak: { gives: 'wood', n: 2, hp: 3, r: .55, verb: 'Chop oak', sway: 1, geo: bake([[cyl(.22, .4, 2.6), trunk, 0, 1.3, 0], [cyl(.1, .16, 1.3), trunk, .55, 2.5, 0, 0, 0, -.8], [ico, '#4f9440', 0, 4, 0, .3, 0, 0, 1.75, 1.5, 1.75], [ico, '#63aa49', 1.1, 3.4, .4, 0, 1, 0, 1.15], [ico, '#7bbd55', -.75, 4.6, -.3, 0, 2, .5, 1.2], [ico, '#5a9f45', -.9, 3.3, .7, 1, 0, 0, 1.05]]) },
-  birch: { gives: 'wood', n: 2, hp: 3, r: .4, verb: 'Chop birch', sway: 1, geo: bake([[cyl(.14, .22, 3.6), '#e8e3d6', 0, 1.8, 0], [box, '#4d4a45', .1, 1.2, .1, 0, 0, 0, .16, .08, .2], [box, '#4d4a45', -.08, 2.1, .08, 0, 0, 0, .16, .07, .2], [ico, '#b8cf55', 0, 4.3, 0, 0, 0, 0, 1.1, 1.7, 1.1], [ico, '#d3dc6a', .5, 3.5, .3, 0, 1, 0, .8, .9, .8]]) },
-  pine: { gives: 'wood', n: 2, hp: 3, r: .5, verb: 'Chop pine', sway: 1, geo: bake([[cyl(.18, .32, 2.8), '#5f4636', 0, 1.4, 0], [cone(1.7, 2.2), '#2f6b5c', 0, 3.2, 0], [cone(1.35, 2), '#387a66', 0, 4.5, 0, 0, .5], [cone(.95, 1.8), '#438a70', 0, 5.8, 0, 0, 1], [cone(1.0, .75), '#f4fafd', 0, 3.98, 0], [cone(.78, .75), '#f4fafd', 0, 5.17, 0, 0, .5], [cone(.55, 1.05), '#ffffff', 0, 6.25, 0, 0, 1]]) },
-  bogtree: { gives: 'wood', n: 2, hp: 3, r: .6, verb: 'Chop bogwood', sway: 1, geo: bake([[cyl(.2, .55, 3.4, 6), '#4a4238', 0, 1.7, 0, .12], [cyl(.06, .16, 2), '#4a4238', .7, 3.3, 0, 0, 0, -.9], [cyl(.06, .16, 2), '#4a4238', -.6, 3.5, .3, .5, 0, .8], [ico, '#5d7f45', 1.2, 4, 0, 0, 0, 0, 1.3, .5, 1.2], [ico, '#4d6f45', -1.1, 4.2, .6, 0, 1, 0, 1.4, .5, 1.3], [ico, '#6b8c4c', 0, 4.7, -.3, 0, 2, 0, 1.4, .5, 1.3], [cone(.14, 1.4, 4), '#7d9a58', 1.5, 3.2, .3, Math.PI], [cone(.14, 1.7, 4), '#7d9a58', -1.4, 3.3, .7, Math.PI]]) },
-  palm: { gives: 'wood', n: 2, hp: 3, r: .4, verb: 'Chop palm', sway: 1, geo: bake([[cyl(.2, .3, 2), '#a57c4b', .1, 1, 0, 0, 0, -.1], [cyl(.16, .2, 2.2), '#b48a56', .42, 2.95, 0, 0, 0, -.18], ...[0, 1, 2, 3, 4, 5, 6].map(i => [cone(.34, 2.4, 4), i % 2 ? '#6da648' : '#58923f', .62 + Math.cos(i * .9) * 1.05, 3.85, Math.sin(i * .9) * 1.05, Math.sin(i * .9) * 1.85, 0, -Math.cos(i * .9) * 1.85, 1, 1, .5]), [ico, '#8a5b34', .75, 3.75, .2, 0, 0, 0, .2], [ico, '#8a5b34', .5, 3.7, -.2, 0, 0, 0, .2]]) },
+  oak: { gives: 'wood', n: 2, hp: 3, r: .55, verb: 'Chop oak', sway: 1, geo: bake([[cyl(.22, .4, 2.6), trunk, 0, 1.3, 0], [cyl(.1, .16, 1.3), trunk, .55, 2.5, 0, 0, 0, -.8], [cyl(.08, .13, 1.2), trunk, -.5, 2.5, .2, .3, 0, .8], [cone(.62, .6, 7), trunk, 0, .22, 0], [lumps[0], '#4b8c3d', 0, 3.95, 0, .3, 0, 0, 1.75, 1.4, 1.75], [chip[0], '#5da045', 1.15, 3.5, .4, 0, 1, 0, 1.15, 1, 1.15], [lumps[2], '#74b450', -.6, 4.75, -.3, 0, 2, .3, 1.2, 1, 1.2], [chip[1], '#549741', -1.05, 3.45, .6, 1, 0, 0, 1.1, .95, 1.05], [chip[2], '#67a84a', .25, 3.55, -1.05, 0, 0, 1, 1.05]]) },
+  birch: { gives: 'wood', n: 2, hp: 3, r: .4, verb: 'Chop birch', sway: 1, geo: bake([[cyl(.14, .22, 3.6), '#e8e3d6', 0, 1.8, 0], [box, '#4d4a45', .1, 1.2, .1, 0, 0, 0, .16, .08, .2], [box, '#4d4a45', -.08, 2.1, .08, 0, 0, 0, .16, .07, .2], [box, '#4d4a45', .02, 2.8, .13, 0, 0, 0, .12, .05, .1], [lumps[1], '#a9c24d', 0, 4.35, 0, 0, 0, 0, 1.05, 1.55, 1.05], [chip[0], '#c5d25e', .48, 3.6, .3, 0, 1, 0, .8, .85, .8], [chip[1], '#b6cb56', -.45, 3.75, -.25, 0, 2, 0, .75, .9, .75]]) },
+  pine: { gives: 'wood', n: 2, hp: 3, r: .5, verb: 'Chop pine', sway: 1, geo: bake([[cyl(.18, .32, 2.8), '#5f4636', 0, 1.4, 0], [cone(1.8, 1.7, 10), '#2b6356', 0, 2.75, 0, .04, .3, .05], [cone(1.5, 1.7, 10), '#2f6b5c', 0, 3.65, 0, -.04, 0, .03], [cone(1.2, 1.6, 9), '#387a66', 0, 4.55, 0, .03, .5, -.04], [cone(.9, 1.5, 9), '#438a70', 0, 5.4, 0, 0, 1], [cone(.6, 1.3, 8), '#4a947a', 0, 6.2, 0], [cone(1.08, 1.02, 10), '#f4fafd', 0, 4.06, 0, -.04, 0, .03], [cone(.82, 1.1, 9), '#f4fafd', 0, 4.87, 0, .03, .5, -.04], [cone(.56, .94, 9), '#f4fafd', 0, 5.75, 0, 0, 1], [cone(.44, .96, 8), '#ffffff', 0, 6.44, 0]]) },
+  bogtree: { gives: 'wood', n: 2, hp: 3, r: .6, verb: 'Chop bogwood', sway: 1, geo: bake([[cyl(.2, .55, 3.4, 6), '#4a4238', 0, 1.7, 0, .12], [cyl(.06, .16, 2), '#4a4238', .7, 3.3, 0, 0, 0, -.9], [cyl(.06, .16, 2), '#4a4238', -.6, 3.5, .3, .5, 0, .8], [cone(.8, .8, 6), '#4a4238', 0, .25, 0], [lumps[0], '#5d7f45', 1.2, 4, 0, 0, 0, 0, 1.3, .55, 1.2], [chip[0], '#4d6f45', -1.1, 4.2, .6, 0, 1, 0, 1.4, .55, 1.3], [lumps[2], '#6b8c4c', 0, 4.7, -.3, 0, 2, 0, 1.4, .55, 1.3], [cone(.14, 1.4, 4), '#7d9a58', 1.5, 3.2, .3, Math.PI], [cone(.14, 1.7, 4), '#7d9a58', -1.4, 3.3, .7, Math.PI]]) },
+  palm: { gives: 'wood', n: 2, hp: 3, r: .4, verb: 'Chop palm', sway: 1, geo: bake([[cyl(.2, .3, 2), '#a57c4b', .1, 1, 0, 0, 0, -.1], [cyl(.16, .2, 2.2), '#b48a56', .42, 2.95, 0, 0, 0, -.18], ...[.5, 1, 1.5, 2].map((y, i) => [cyl(.27 - i * .025, .24 - i * .02, .09), '#8a6238', .05 + y * .1, y, 0, 0, 0, -.1]), ...Array.from({ length: 9 }, (_, i) => [frond, ['#6da648', '#58923f', '#7db552'][i % 3], .62, 3.95 + (i % 3) * .06, 0, 0, i * .7, 0, .95 + i % 2 * .16]), [ico, '#8a5b34', .75, 3.75, .2, 0, 0, 0, .2], [ico, '#8a5b34', .5, 3.7, -.2, 0, 0, 0, .2]]) },
   charred: { gives: 'wood', n: 2, hp: 3, r: .45, verb: 'Chop charred tree', geo: bake([[cyl(.12, .4, 3.6, 5), '#29242a', 0, 1.8, 0, .08, 0, .1], [cyl(.04, .13, 1.8, 4), '#29242a', .6, 2.9, 0, 0, 0, -.9], [cyl(.04, .12, 1.5, 4), '#352d33', -.6, 2.4, .2, .3, 0, 1], [cyl(.03, .1, 1.3, 4), '#352d33', -.2, 3.7, -.3, -.6, 0, .3]]) },
-  rock: { gives: 'stone', n: 2, hp: 3, r: .95, verb: 'Quarry stone', geo: bake([[ico, '#9a968c', 0, .5, 0, .4, .3, 0, 1.1, .85, 1], [ico, '#85827a', .8, .25, .4, 0, 1, 0, .55], [ico, '#aaa69a', -.6, .2, .6, 1, 0, 0, .42]]) },
-  ore: { gives: 'iron', n: 2, hp: 4, r: .95, verb: 'Mine iron', geo: bake([[ico, '#5f6470', 0, .6, 0, .2, 1, 0, 1.05, 1.1, 1], [ico, '#4d525e', -.7, .3, .4, 0, 0, 0, .6], [octa, '#d98a52', .5, .9, .55, .3, .4, 0, .3], [octa, '#eba06a', -.2, 1.25, .5, 0, 1, 1, .26], [octa, '#d98a52', .7, .5, -.4, 1, 0, 0, .28], [octa, '#eba06a', -.65, .8, -.3, 1, 1, 0, .24]]) },
+  rock: { gives: 'stone', n: 2, hp: 3, r: .95, verb: 'Quarry stone', geo: bake([[stone[0], '#918d84', 0, .42, 0, 0, .3, 0, 1.2, .92, 1.05], [chip[0], '#7f7c75', .85, .2, .4, 0, 1, 0, .6, .5, .55], [chip[1], '#a39f94', -.68, .16, .6, 0, 2, 0, .46, .36, .42], [chip[2], '#7d9460', -.1, .93, -.1, 0, 0, 0, .62, .2, .5]]) },
+  ore: { gives: 'iron', n: 2, hp: 4, r: .95, verb: 'Mine iron', geo: bake([[stone[1], '#5f6470', 0, .5, 0, 0, 1, 0, .98, .98, .92], [chip[1], '#4d525e', -.75, .25, .4, 0, 0, 0, .65, .55, .62], [octa, '#d98a52', .5, .9, .55, .3, .4, 0, .3], [octa, '#eba06a', -.2, 1.25, .5, 0, 1, 1, .26], [octa, '#d98a52', .7, .5, -.4, 1, 0, 0, .28], [octa, '#eba06a', -.65, .8, -.3, 1, 1, 0, .24]]) },
   copper: oreNode('copper', 'Mine copper', '#7a6a5e', '#5f5249', '#e08a52', '#4fb59a'), frostite: oreNode('frostite', 'Mine frost ore', '#8ea6bd', '#6f88a3', '#d9f6ff', '#7fc4ff'), bogsilver: oreNode('bogsilver', 'Mine bogsilver', '#46534c', '#36423c', '#cfe6dc', '#8fd0b0'),
   sungold: oreNode('sungold', 'Mine sungold', '#b98455', '#98673f', '#ffd84d', '#fff0a0'), drake: oreNode('drake', 'Mine dragon ore', '#2c262d', '#1f1a20', '#e0364a', '#ff7a5a'),
   herb: { gives: 'herb', n: 1, hp: 1, r: 0, verb: 'Pick heartleaf', sway: 1, geo: bake([...[0, 1, 2, 3, 4].map(i => [cone(.13, .7, 4), '#4fae5a', Math.cos(i * 1.26) * .2, .32, Math.sin(i * 1.26) * .2, Math.sin(i * 1.26) * .6, 0, -Math.cos(i * 1.26) * .6]), [ico, '#ff6f7d', 0, .78, 0, 0, 0, 0, .15], [ico, '#ff8f97', .24, .62, .1, 0, 0, 0, .11], [ico, '#ff8f97', -.18, .6, -.16, 0, 0, 0, .11]]) },

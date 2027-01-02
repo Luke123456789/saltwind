@@ -18,10 +18,10 @@ function cleanLook(l) { // a save file can hold anything, so only keep what the 
 const myName = () => S.look ? S.look.name : '';
 
 function headParts(L, helmet) {
-  const skin = LOOKS.skin[L.skin], h = LOOKS.hairC[L.hairC], eye = LOOKS.eyes[L.eyes], dark = '#' + _c.set(skin).multiplyScalar(.62).getHexString(), out = [[sphere(.25, 12, 9), skin, 0, .2, 0, 0, 0, 0, .92, 1.05, .95], [cone(.05, .12, 4), skin, 0, .15, .26, 1.4], [box, dark, 0, .062, .213, .3, 0, 0, .1, .016, .02]];
+  const skin = LOOKS.skin[L.skin], h = LOOKS.hairC[L.hairC], eye = LOOKS.eyes[L.eyes], dark = '#' + _c.set(skin).multiplyScalar(.62).getHexString(), out = [[sphere(.25, 12, 9), skin, 0, .2, 0, 0, 0, 0, .92, 1.05, .95], [cone(.038, .1, 5), skin, 0, .155, .255, 1.4], [box, dark, 0, .062, .213, .3, 0, 0, .1, .016, .02]];
   for (const s of [1, -1]) out.push([box, '#ffffff', .09 * s, .215, .218, 0, .3 * s, 0, .082, .082, .02], [box, eye, .088 * s, .213, .228, 0, .3 * s, 0, .052, .07, .02], [box, '#15121a', .088 * s, .213, .236, 0, .3 * s, 0, .024, .04, .014], [box, L.hair === 'bald' && L.beard === 'none' ? dark : h, .09 * s, .29, .218, -.2, .3 * s, .1 * s, .095, .02, .025]);
   for (const s of [1, -1]) out.push(L.ears === 'elf' ? [cone(.062, .34, 4), skin, .34 * s, .27, -.02, 0, 0, -1.05 * s, 1, 1, .6] : [ico, skin, .245 * s, .19, .01, 0, 0, 0, .04, .06, .045]);
-  const style = helmet && !['long', 'braids', 'ponytail', 'bald'].includes(L.hair) ? 'short' : L.hair, cap = [sphere(.275, 10, 8), h, 0, .28, -.05, -.25, 0, 0, 1, .92, .95], tuft = [[ico, h, .1, .47, .1, 0, 0, 0, .13, .08, .13], [ico, h, -.12, .45, .07, 0, 0, 0, .14, .09, .14]];
+  const style = helmet && !['long', 'braids', 'ponytail', 'bald'].includes(L.hair) ? 'short' : L.hair, cap = [sphere(.275, 10, 8), h, 0, .28, -.05, -.25, 0, 0, 1, .92, .95], tuft = [[ico1, h, .1, .41, .145, 0, 0, -.3, .14, .07, .1], [ico1, h, -.09, .405, .15, 0, 0, .35, .14, .075, .1], [ico1, h, .02, .46, -.05, 0, 0, 0, .2, .1, .2]];
   if (style === 'mohawk') { out.push([sphere(.256, 10, 8), dark, 0, .23, -.02, -.25, 0, 0, .93, 1.02, .95]); for (let i = 0; i < 6; i++) { const a = .75 - i * .48; out.push([cone(.075, .3, 4), h, 0, .2 + Math.cos(a) * .36, -.02 + Math.sin(a) * .34, a, 0, 0, .6, 1, 1.25]); } }
   else if (style !== 'bald') out.push(cap);
   if (style === 'short') out.push(...tuft);

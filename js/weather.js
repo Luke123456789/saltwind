@@ -22,7 +22,7 @@ for (const m of [rainM, snowM]) { m.frustumCulled = false; m.visible = false; m.
 const GREYD = new T.Color('#6d7f8c'), SANDC = new T.Color('#d9a860'), SNOWC = new T.Color('#dfe9f0'), _wc = new T.Color(), CLOUDY = new T.Color();
 const setSky7 = setSky; setSky = function (hour, px, pz) {
   setSky7(hour, px, pz); const o = WX.fx = wxOut() ? 1 : 0, F = scene.fog, d = WX.dark * o, f = WX.fog * o; F.near = lerp(90, 2, Math.sqrt(f)); F.far = 520 * Math.pow(.1, f); seaU.fogR.value.set(F.near, F.far); if (d + f + WX.flash < .01) return;
-  const day = clamp(sun.intensity / 2.5, .22, 1); _wc.copy(WX.sand > .2 ? SANDC : WX.snow > .2 ? SNOWC : GREYD).multiplyScalar(day * (1 - d * .35)); const m = clamp(Math.max(d * .9, f * .8), 0, .92); F.color.lerp(_wc, m); skyU.top.value.lerp(CLOUDY.copy(_wc).multiplyScalar(.82), m); sun.intensity *= 1 - d * .62; hemi.intensity *= 1 - d * .28; seaU.light.value *= 1 - d * .3; seaU.sunC.value.multiplyScalar(1 - Math.max(d, f) * .95); cloudMat.color.multiplyScalar(1 - d * .5); skyU.night.value *= 1 - m;
+  const day = clamp(sun.intensity / 2.5, .22, 1); _wc.copy(WX.sand > .2 ? SANDC : WX.snow > .2 ? SNOWC : GREYD).multiplyScalar(day * (1 - d * .35)); const m = clamp(Math.max(d * .9, f * .8), 0, .92); F.color.lerp(_wc, m); skyU.top.value.lerp(CLOUDY.copy(_wc).multiplyScalar(.82), m); sun.intensity *= 1 - d * .62; hemi.intensity *= 1 - d * .28; seaU.light.value *= 1 - d * .3; seaU.sunC.value.multiplyScalar(1 - Math.max(d, f) * .95); cloudMat.color.multiplyScalar(1 - d * .5); cloudMat.emissiveIntensity *= 1 - d * .55; skyU.night.value *= 1 - m;
   if (WX.flash > 0 && !calm) { hemi.intensity += WX.flash * 1.5; skyU.top.value.lerp(_wc.set('#dfe6ff'), WX.flash * .45); }
 };
 
