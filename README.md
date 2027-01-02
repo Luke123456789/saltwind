@@ -61,6 +61,7 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/races.js` | Boat races and dragon races |
 | `js/rival.js` | The Raven, the masked rival |
 | `js/pad.js` | Xbox, PlayStation and other controllers |
+| `js/kraken.js` | The grown-up kraken you can ride in the sea |
 | `js/tale.js` | The story trail: goals, gold light, short scenes, what people say |
 | `js/onepet.js` | Only one pet follows you at a time |
 | `js/critters.js` | Six magic creatures that help you |
