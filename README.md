@@ -56,6 +56,10 @@ A single-player, open-world 3D fantasy game for computers, phones and tablets.
 | `js/weather.js` | Rain, storms, fog, snow and sandstorms, and what they change |
 | `js/badges.js` | Badges, prizes, titles and trophies |
 | `js/rush.js` | Boss Rush |
+| `js/dungeon.js` | The Shifting Deep: dungeons that are different every time |
+| `js/twister.js` | Tornadoes, whirlpools and the secret places inside them |
+| `js/races.js` | Boat races and dragon races |
+| `js/rival.js` | The Raven, the masked rival |
 | `js/pad.js` | Xbox, PlayStation and other controllers |
 | `js/tale.js` | The story trail: goals, gold light, short scenes, what people say |
 | `js/onepet.js` | Only one pet follows you at a time |
